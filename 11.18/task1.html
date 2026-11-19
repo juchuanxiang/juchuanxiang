@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Touch 事件课堂问答：touchmove、click、touchend 与 touchcancel">
+    <title>Task 1 · Touch 事件问答</title>
+    <style>
+        :root {
+            --jcx_ink: #17252d;
+            --jcx_muted: #64747b;
+            --jcx_paper: #f5f2eb;
+            --jcx_card: #fffdf8;
+            --jcx_teal: #147d78;
+            --jcx_coral: #e47458;
+            --jcx_line: #d8ded9;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            margin: 0;
+            color: var(--jcx_ink);
+            background:
+                radial-gradient(circle at 92% 4%, rgba(20, 125, 120, 0.13), transparent 26rem),
+                var(--jcx_paper);
+            font-family: "Microsoft YaHei", "PingFang SC", sans-serif;
+            line-height: 1.8;
+        }
+
+        a {
+            color: inherit;
+        }
+
+        .jcx_page {
+            width: min(1040px, calc(100% - 40px));
+            margin: 0 auto;
+        }
+
+        .jcx_topbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+            padding: 24px 0;
+            border-bottom: 1px solid var(--jcx_line);
+            font-size: 13px;
+        }
+
+        .jcx_brand {
+            color: var(--jcx_teal);
+            font-weight: 700;
+            letter-spacing: 0.12em;
+        }
+
+        .jcx_nav {
+            display: flex;
+            gap: 22px;
+        }
+
+        .jcx_nav a {
+            text-decoration: none;
+        }
+
+        .jcx_nav a:hover {
+            color: var(--jcx_teal);
+            text-decoration: underline;
+            text-underline-offset: 5px;
+        }
+
+        .jcx_hero {
+            padding: 70px 0 52px;
+        }
+
+        .jcx_kicker {
+            margin: 0 0 18px;
+            color: var(--jcx_coral);
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: 0.2em;
+        }
+
+        .jcx_title {
+            max-width: 780px;
+            margin: 0;
+            font-family: Georgia, "Microsoft YaHei", serif;
+            font-size: clamp(38px, 7vw, 68px);
+            font-weight: 400;
+            line-height: 1.18;
+        }
+
+        .jcx_intro {
+            max-width: 720px;
+            margin: 24px 0 0;
+            color: var(--jcx_muted);
+            font-size: 16px;
+        }
+
+        .jcx_questions {
+            display: grid;
+            gap: 22px;
+            padding-bottom: 56px;
+        }
+
+        .jcx_question {
+            padding: clamp(26px, 5vw, 44px);
+            border: 1px solid var(--jcx_line);
+            background: var(--jcx_card);
+            box-shadow: 0 12px 34px rgba(23, 37, 45, 0.06);
+        }
+
+        .jcx_question_head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            margin-bottom: 20px;
+        }
+
+        .jcx_number {
+            color: var(--jcx_coral);
+            font-family: Georgia, serif;
+            font-size: 34px;
+        }
+
+        .jcx_tag {
+            padding: 5px 12px;
+            color: var(--jcx_teal);
+            border: 1px solid currentColor;
+            border-radius: 999px;
+            font-family: Consolas, monospace;
+            font-size: 12px;
+        }
+
+        .jcx_question h2 {
+            margin: 0 0 18px;
+            font-size: clamp(20px, 3vw, 27px);
+            line-height: 1.5;
+        }
+
+        .jcx_answer {
+            margin: 0 0 16px;
+            padding-left: 16px;
+            color: var(--jcx_teal);
+            border-left: 3px solid var(--jcx_teal);
+            font-size: 17px;
+            font-weight: 700;
+        }
+
+        .jcx_question p {
+            color: var(--jcx_muted);
+        }
+
+        .jcx_question ul {
+            margin: 18px 0 0;
+            padding-left: 22px;
+            color: var(--jcx_muted);
+        }
+
+        .jcx_example {
+            margin-top: 22px;
+            padding: 18px 20px;
+            background: #edf3ef;
+            border-radius: 8px;
+            font-size: 14px;
+        }
+
+        .jcx_example strong {
+            color: var(--jcx_ink);
+        }
+
+        .jcx_timeline {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 10px;
+            margin: 24px 0;
+            font-family: Consolas, monospace;
+            font-size: 14px;
+        }
+
+        .jcx_event {
+            padding: 9px 13px;
+            color: #fff;
+            background: var(--jcx_teal);
+            border-radius: 6px;
+        }
+
+        .jcx_event:last-of-type {
+            background: var(--jcx_coral);
+        }
+
+        .jcx_arrow {
+            color: var(--jcx_muted);
+        }
+
+        code {
+            padding: 2px 5px;
+            color: #0c5f5c;
+            background: #edf3ef;
+            border-radius: 4px;
+            font-family: Consolas, monospace;
+        }
+
+        .jcx_code {
+            margin: 22px 0 0;
+            padding: 22px;
+            overflow-x: auto;
+            color: #eaf4ef;
+            background: #17252d;
+            border-radius: 8px;
+            font-family: Consolas, "Courier New", monospace;
+            font-size: 13px;
+            line-height: 1.8;
+            white-space: pre;
+        }
+
+        .jcx_footer {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+            padding: 26px 0 38px;
+            border-top: 1px solid var(--jcx_line);
+            color: var(--jcx_muted);
+            font-size: 13px;
+        }
+
+        .jcx_back {
+            display: inline-flex;
+            padding: 10px 20px;
+            color: #fff;
+            background: var(--jcx_teal);
+            border-radius: 999px;
+            text-decoration: none;
+        }
+
+        .jcx_back:hover {
+            background: #0c5f5c;
+        }
+
+        @media (max-width: 620px) {
+            .jcx_page {
+                width: min(100% - 28px, 1040px);
+            }
+
+            .jcx_topbar,
+            .jcx_footer {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+
+            .jcx_hero {
+                padding-top: 46px;
+            }
+
+            .jcx_timeline {
+                gap: 7px;
+                font-size: 12px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="jcx_page">
+        <header class="jcx_topbar">
+            <span class="jcx_brand">11.18 / TOUCH EVENTS</span>
+            <nav class="jcx_nav" aria-label="页面导航">
+                <a href="./tasks.html">任务首页</a>
+                <a href="../the-best-ever/index.html">课堂首页</a>
+            </nav>
+        </header>
+
+        <main>
+            <section class="jcx_hero">
+                <p class="jcx_kicker">TASK 01 · TOUCH EVENTS</p>
+                <h1 class="jcx_title">从一次触摸，看懂事件顺序。</h1>
+                <p class="jcx_intro">三个问题分别关注触摸移动的事件频率、点击事件的先后关系，以及正常结束与异常取消之间的差别。</p>
+            </section>
+
+            <div class="jcx_questions">
+                <article class="jcx_question" id="jcx_question1">
+                    <div class="jcx_question_head">
+                        <span class="jcx_number">01</span>
+                        <span class="jcx_tag">touchmove</span>
+                    </div>
+                    <h2>一次拖动里 touchmove 大约触发多少次？和距离有什么关系？</h2>
+                    <p class="jcx_answer">没有固定次数；它主要与拖动持续时间、设备采样和浏览器派发节奏有关，不是由像素距离直接决定的。</p>
+                    <p>手指持续移动时，浏览器会不断派发 <code>touchmove</code>，但可能把一段渲染周期内的多个采样点合并。因此，同样的距离，慢慢拖动通常触发更多次，快速划过通常触发更少次。</p>
+                    <ul>
+                        <li>距离较长、速度不变时，拖动时间通常更长，事件也往往更多。</li>
+                        <li>距离相同、速度不同时，次数可能相差很大，不能按“每移动多少像素触发一次”计算。</li>
+                        <li>屏幕刷新率、设备性能、页面主线程是否繁忙，以及浏览器的事件合并策略都会影响次数。</li>
+                    </ul>
+                    <div class="jcx_example">
+                        <strong>数量级示例：</strong>若浏览器约每秒派发 60 次，一次持续 0.5 秒的拖动可能触发约 30 次；持续 0.1 秒的快速拖动可能只有约 6 次。这只是估算，实际应以事件日志为准。
+                    </div>
+                </article>
+
+                <article class="jcx_question" id="jcx_question2">
+                    <div class="jcx_question_head">
+                        <span class="jcx_number">02</span>
+                        <span class="jcx_tag">touchend → click</span>
+                    </div>
+                    <h2>click 出现在 touchend 之前还是之后？</h2>
+                    <p class="jcx_answer">对于一次正常轻点，click 在 touchend 之后触发。</p>
+                    <div class="jcx_timeline" aria-label="触摸事件顺序">
+                        <span class="jcx_event">touchstart</span>
+                        <span class="jcx_arrow">→</span>
+                        <span class="jcx_event">touchend</span>
+                        <span class="jcx_arrow">→</span>
+                        <span class="jcx_event">click</span>
+                    </div>
+                    <p>如果中间发生了拖动，顺序中可能出现多个 <code>touchmove</code>。不过，当浏览器把操作识别为滚动或拖动手势时，可能会取消这次触摸并抑制 <code>click</code>，所以并不是每次 <code>touchend</code> 后都一定有点击事件。</p>
+                </article>
+
+                <article class="jcx_question" id="jcx_question3">
+                    <div class="jcx_question_head">
+                        <span class="jcx_number">03</span>
+                        <span class="jcx_tag">touchcancel</span>
+                    </div>
+                    <h2>如果把 touchend 换成 touchcancel，会发生什么？</h2>
+                    <p class="jcx_answer">正常抬手将不再执行原来的结束逻辑；只有触摸被浏览器或系统异常中断时，才会执行 touchcancel 处理函数。</p>
+                    <p><code>touchend</code> 表示触摸点正常离开屏幕，而 <code>touchcancel</code> 表示触摸被意外打断，例如浏览器接管滚动、系统弹出通知、切换应用或触摸点被系统取消。</p>
+                    <ul>
+                        <li>只用 <code>touchcancel</code>：正常松手后可能残留“正在拖动”的状态，位置或样式无法复位。</li>
+                        <li><code>touchcancel</code> 后通常不会再补发 <code>touchend</code>，也不能依赖它产生后续 <code>click</code>。</li>
+                        <li>正确处理方式是同时监听二者：正常结束完成操作，异常取消执行清理并复位。</li>
+                    </ul>
+                    <pre class="jcx_code">function jcx_finishDrag(jcx_event) {
+    // 清理拖动状态、移除临时样式
+    if (jcx_event.type === "touchcancel") {
+        // 异常中断：取消本次操作并复位
+    }
+}
+
+jcx_target.addEventListener("touchend", jcx_finishDrag);
+jcx_target.addEventListener("touchcancel", jcx_finishDrag);</pre>
+                </article>
+            </div>
+        </main>
+
+        <footer class="jcx_footer">
+            <span>Task 1 · Touch 事件问答</span>
+            <a class="jcx_back" href="./tasks.html">返回 tasks 任务首页 →</a>
+        </footer>
+    </div>
+</body>
+</html>

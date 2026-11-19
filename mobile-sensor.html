@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="使用 devicemotion 实现的摇一摇今日菜谱抽取器">
+    <title>Mobile Sensor · 摇一摇今日菜谱</title>
+    <style>
+        :root {
+            --jcx_ink: #312820;
+            --jcx_muted: #807469;
+            --jcx_paper: #f7f0e4;
+            --jcx_card: #fffaf0;
+            --jcx_red: #b94f3b;
+            --jcx_gold: #e9b75e;
+            --jcx_line: rgba(49, 40, 32, 0.14);
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            color: var(--jcx_ink);
+            background: var(--jcx_paper);
+            font-family: "Microsoft YaHei", "PingFang SC", sans-serif;
+            line-height: 1.75;
+        }
+
+        a {
+            color: inherit;
+        }
+
+        button {
+            font: inherit;
+        }
+
+        .jcx_app {
+            width: min(100%, 540px);
+            margin: 0 auto;
+            padding: 20px 20px 42px;
+        }
+
+        .jcx_topbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid var(--jcx_line);
+            font-size: 12px;
+        }
+
+        .jcx_brand {
+            color: var(--jcx_red);
+            font-weight: 800;
+            letter-spacing: 0.13em;
+        }
+
+        .jcx_nav {
+            display: flex;
+            gap: 15px;
+        }
+
+        .jcx_nav a {
+            color: var(--jcx_muted);
+            text-decoration: none;
+        }
+
+        .jcx_nav a:hover {
+            color: var(--jcx_ink);
+        }
+
+        .jcx_hero {
+            padding: 44px 0 26px;
+            text-align: center;
+        }
+
+        .jcx_kicker {
+            margin: 0 0 10px;
+            color: var(--jcx_red);
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 0.2em;
+        }
+
+        .jcx_title {
+            margin: 0;
+            font-family: Georgia, "Microsoft YaHei", serif;
+            font-size: clamp(34px, 9vw, 48px);
+            font-weight: 400;
+            line-height: 1.35;
+        }
+
+        .jcx_intro {
+            margin: 14px 0 0;
+            color: var(--jcx_muted);
+            font-size: 13px;
+        }
+
+        .jcx_shake_mark {
+            position: relative;
+            display: grid;
+            width: 104px;
+            height: 104px;
+            margin: 0 auto 28px;
+            place-items: center;
+            color: var(--jcx_card);
+            background: var(--jcx_red);
+            border-radius: 50%;
+            box-shadow: 0 0 0 14px rgba(185, 79, 59, 0.09), 0 0 0 28px rgba(185, 79, 59, 0.04);
+            font-family: Georgia, serif;
+            font-size: 27px;
+        }
+
+        .jcx_shake_mark small {
+            display: block;
+            font-family: "Microsoft YaHei", sans-serif;
+            font-size: 10px;
+            letter-spacing: 0.14em;
+        }
+
+        .jcx_result {
+            position: relative;
+            min-height: 250px;
+            padding: 32px 28px;
+            overflow: hidden;
+            background: var(--jcx_card);
+            border: 1px solid var(--jcx_line);
+            border-radius: 22px;
+            box-shadow: 0 20px 45px rgba(80, 54, 34, 0.09);
+        }
+
+        .jcx_result::after {
+            position: absolute;
+            right: -52px;
+            bottom: -62px;
+            width: 170px;
+            height: 170px;
+            content: "";
+            background: var(--jcx_gold);
+            border-radius: 50%;
+            opacity: 0.22;
+            pointer-events: none;
+        }
+
+        .jcx_result.jcx_pop {
+            animation: jcx_pop 0.35s ease both;
+        }
+
+        @keyframes jcx_pop {
+            from {
+                opacity: 0.35;
+                transform: translateY(14px) scale(0.96);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        .jcx_result_label {
+            margin: 0 0 24px;
+            color: var(--jcx_red);
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 0.16em;
+        }
+
+        .jcx_dish_name {
+            position: relative;
+            z-index: 1;
+            margin: 0;
+            font-family: Georgia, "Microsoft YaHei", serif;
+            font-size: clamp(30px, 8vw, 40px);
+            font-weight: 400;
+            line-height: 1.35;
+        }
+
+        .jcx_dish_description {
+            position: relative;
+            z-index: 1;
+            margin: 16px 0 0;
+            color: var(--jcx_muted);
+            font-size: 14px;
+        }
+
+        .jcx_support {
+            min-height: 26px;
+            margin: 18px 0 12px;
+            color: var(--jcx_red);
+            font-size: 13px;
+            text-align: center;
+        }
+
+        .jcx_actions {
+            display: grid;
+            gap: 10px;
+        }
+
+        .jcx_fallback,
+        .jcx_permission {
+            width: 100%;
+            padding: 14px 20px;
+            border: 0;
+            border-radius: 999px;
+            cursor: pointer;
+            font-weight: 700;
+        }
+
+        .jcx_fallback {
+            color: #fffaf0;
+            background: var(--jcx_red);
+        }
+
+        .jcx_fallback:hover {
+            background: #9e3f2e;
+        }
+
+        .jcx_permission {
+            color: var(--jcx_ink);
+            background: var(--jcx_gold);
+        }
+
+        .jcx_permission[hidden] {
+            display: none;
+        }
+
+        .jcx_note {
+            margin: 26px 0 0;
+            color: var(--jcx_muted);
+            font-size: 12px;
+            text-align: center;
+        }
+
+        .jcx_task_link {
+            display: block;
+            margin-top: 24px;
+            color: var(--jcx_red);
+            font-size: 13px;
+            font-weight: 700;
+            text-align: center;
+            text-decoration: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="jcx_app">
+        <header class="jcx_topbar">
+            <span class="jcx_brand">MOBILE SENSOR</span>
+            <nav class="jcx_nav" aria-label="页面导航">
+                <a href="./11.18/task4.html">Task 4</a>
+                <a href="./11.18/tasks.html">tasks</a>
+                <a href="./the-best-ever/index.html">课堂首页</a>
+            </nav>
+        </header>
+
+        <main>
+            <section class="jcx_hero">
+                <div class="jcx_shake_mark" aria-hidden="true">
+                    <div>18<small>SHAKE</small></div>
+                </div>
+                <p class="jcx_kicker">WHAT SHALL WE EAT TODAY?</p>
+                <h1 class="jcx_title">摇一摇手机，抽今日菜谱</h1>
+                <p class="jcx_intro">把手机轻轻摇一摇，让动作感应替你做今天的美食决定。</p>
+            </section>
+
+            <section class="jcx_result" id="jcx_result" aria-live="polite">
+                <p class="jcx_result_label">TODAY'S MENU · 今日推荐</p>
+                <h2 class="jcx_dish_name" id="jcx_dish-name">今天吃什么？</h2>
+                <p class="jcx_dish_description" id="jcx_dish-description">结果会显示在这里。摇一摇手机，或使用下方按钮抽一次。</p>
+            </section>
+
+            <p class="jcx_support" id="jcx_support" role="status"></p>
+            <div class="jcx_actions">
+                <button class="jcx_permission" id="jcx_permission" type="button" hidden>开启摇一摇权限</button>
+                <button class="jcx_fallback" id="jcx_fallback" type="button">点我抽一次</button>
+            </div>
+
+            <p class="jcx_note">合成加速度超过 18 时触发，每次抽取后冷却 1.5 秒。</p>
+            <a class="jcx_task_link" href="./11.18/task4.html">查看 Task 4 实现说明 →</a>
+        </main>
+    </div>
+
+    <script>
+        const jcx_dishes = [
+            {
+                jcx_name: "番茄牛腩煲",
+                jcx_description: "酸甜番茄慢炖软嫩牛腩，浓郁汤汁最适合拌上一碗热米饭。"
+            },
+            {
+                jcx_name: "菌菇鸡汤面",
+                jcx_description: "清亮鸡汤搭配鲜美菌菇与细面，用温暖简单的一碗抚慰日常。"
+            },
+            {
+                jcx_name: "黑椒牛肉炒饭",
+                jcx_description: "粒粒分明的米饭裹上黑椒香气，牛肉与彩椒带来丰富口感。"
+            },
+            {
+                jcx_name: "香煎豆腐时蔬",
+                jcx_description: "外脆内嫩的煎豆腐搭配时令蔬菜，清爽中也有满足的滋味。"
+            },
+            {
+                jcx_name: "咖喱鸡肉饭",
+                jcx_description: "温润咖喱与鸡肉、土豆慢慢融合，是轻松又可靠的一餐。"
+            },
+            {
+                jcx_name: "鲜虾牛油果沙拉",
+                jcx_description: "鲜虾、牛油果与嫩叶蔬菜搭配青柠汁，轻盈明亮又富有层次。"
+            }
+        ];
+
+        const jcx_result = document.getElementById("jcx_result");
+        const jcx_dishName = document.getElementById("jcx_dish-name");
+        const jcx_dishDescription = document.getElementById("jcx_dish-description");
+        const jcx_support = document.getElementById("jcx_support");
+        const jcx_fallback = document.getElementById("jcx_fallback");
+        const jcx_permission = document.getElementById("jcx_permission");
+        let jcx_lastTrigger = 0;
+        let jcx_motionSeen = false;
+        let jcx_motionTimer = null;
+        let jcx_listenerStarted = false;
+
+        function jcx_showFallback() {
+            jcx_support.textContent = "当前设备不支持，请用手机打开";
+        }
+
+        function jcx_drawDish() {
+            const jcx_now = Date.now();
+            if (jcx_now - jcx_lastTrigger < 1500) return;
+
+            jcx_lastTrigger = jcx_now;
+            const jcx_index = Math.floor(Math.random() * jcx_dishes.length);
+            const jcx_dish = jcx_dishes[jcx_index];
+            jcx_dishName.textContent = jcx_dish.jcx_name;
+            jcx_dishDescription.textContent = jcx_dish.jcx_description;
+            jcx_result.classList.remove("jcx_pop");
+            void jcx_result.offsetWidth;
+            jcx_result.classList.add("jcx_pop");
+        }
+
+        function jcx_handleMotion(jcx_event) {
+            const jcx_acceleration = jcx_event.accelerationIncludingGravity;
+            if (!jcx_acceleration ||
+                typeof jcx_acceleration.x !== "number" ||
+                typeof jcx_acceleration.y !== "number" ||
+                typeof jcx_acceleration.z !== "number") {
+                return;
+            }
+
+            if (!jcx_motionSeen) {
+                jcx_motionSeen = true;
+                jcx_support.textContent = "";
+                if (jcx_motionTimer) clearTimeout(jcx_motionTimer);
+            }
+
+            const jcx_magnitude = Math.sqrt(
+                jcx_acceleration.x * jcx_acceleration.x +
+                jcx_acceleration.y * jcx_acceleration.y +
+                jcx_acceleration.z * jcx_acceleration.z
+            );
+
+            if (jcx_magnitude > 18) {
+                jcx_drawDish();
+            }
+        }
+
+        function jcx_startMotion() {
+            if (jcx_listenerStarted) return;
+            jcx_listenerStarted = true;
+            window.addEventListener("devicemotion", jcx_handleMotion);
+            jcx_motionTimer = setTimeout(function () {
+                if (!jcx_motionSeen) jcx_showFallback();
+            }, 3000);
+        }
+
+        jcx_fallback.addEventListener("click", jcx_drawDish);
+
+        if (!("DeviceMotionEvent" in window)) {
+            jcx_showFallback();
+        } else if (typeof DeviceMotionEvent.requestPermission === "function") {
+            jcx_permission.hidden = false;
+            jcx_support.textContent = "请开启动作感应权限，也可以直接点击按钮抽取。";
+            jcx_permission.addEventListener("click", function () {
+                DeviceMotionEvent.requestPermission().then(function (jcx_state) {
+                    if (jcx_state === "granted") {
+                        jcx_permission.hidden = true;
+                        jcx_support.textContent = "";
+                        jcx_startMotion();
+                    } else {
+                        jcx_permission.hidden = true;
+                        jcx_showFallback();
+                    }
+                }).catch(function () {
+                    jcx_permission.hidden = true;
+                    jcx_showFallback();
+                });
+            });
+        } else {
+            jcx_startMotion();
+        }
+    </script>
+</body>
+</html>

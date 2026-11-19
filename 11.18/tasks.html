@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="11.18 课堂任务首页">
+    <title>11.18 · 课堂任务</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            min-height: 100vh;
+            margin: 0;
+            display: grid;
+            place-items: center;
+            padding: 24px;
+            color: #173042;
+            background: #f6f3ed;
+            font-family: "Microsoft YaHei", "PingFang SC", sans-serif;
+        }
+
+        .jcx_tasks {
+            width: min(680px, 100%);
+            padding: clamp(32px, 7vw, 64px);
+            border: 1px solid #d8ded9;
+            background: #fffdf8;
+            box-shadow: 0 18px 50px rgba(23, 48, 66, 0.1);
+        }
+
+        .jcx_tasks_date {
+            margin: 0 0 12px;
+            color: #147d78;
+            font-size: 13px;
+            font-weight: 700;
+            letter-spacing: 0.18em;
+        }
+
+        .jcx_tasks_title {
+            margin: 0;
+            font-family: Georgia, "Times New Roman", serif;
+            font-size: clamp(42px, 9vw, 72px);
+            font-weight: 400;
+            line-height: 1.1;
+        }
+
+        .jcx_tasks_text {
+            margin: 22px 0 32px;
+            color: #61717a;
+            line-height: 1.8;
+        }
+
+        .jcx_tasks_home {
+            display: inline-block;
+            padding: 11px 22px;
+            color: #fff;
+            background: #147d78;
+            border-radius: 999px;
+            font-size: 14px;
+            text-decoration: none;
+        }
+
+        .jcx_tasks_home:hover {
+            background: #0c5f5c;
+        }
+
+        .jcx_tasks_list {
+            display: grid;
+            gap: 12px;
+            margin: 0 0 32px;
+            padding: 0;
+            list-style: none;
+        }
+
+        .jcx_tasks_link {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 18px;
+            padding: 18px 20px;
+            border: 1px solid #d8ded9;
+            color: #173042;
+            background: #f6f3ed;
+            text-decoration: none;
+            transition: border-color 180ms ease, transform 180ms ease;
+        }
+
+        .jcx_tasks_link:hover {
+            border-color: #147d78;
+            transform: translateX(4px);
+        }
+
+        .jcx_tasks_link small {
+            display: block;
+            margin-top: 4px;
+            color: #61717a;
+        }
+
+        .jcx_tasks_arrow {
+            color: #e47458;
+            font-size: 22px;
+        }
+    </style>
+</head>
+<body>
+    <main class="jcx_tasks">
+        <p class="jcx_tasks_date">NOVEMBER 18 · CLASS TASKS</p>
+        <h1 class="jcx_tasks_title">课堂任务首页</h1>
+        <p class="jcx_tasks_text">此页面用于收纳 11.18 的课堂练习与任务内容。</p>
+        <ul class="jcx_tasks_list">
+            <li>
+                <a class="jcx_tasks_link" href="./task1.html">
+                    <span>Task 1 · Touch 事件问答<small>touchmove 次数、click 顺序与 touchcancel</small></span>
+                    <span class="jcx_tasks_arrow" aria-hidden="true">→</span>
+                </a>
+            </li>
+            <li>
+                <a class="jcx_tasks_link" href="./task2.html">
+                    <span>Task 2 · 移动美食手势<small>四道美食卡片、左右滑动与边界提示</small></span>
+                    <span class="jcx_tasks_arrow" aria-hidden="true">→</span>
+                </a>
+            </li>
+            <li>
+                <a class="jcx_tasks_link" href="./task3.html">
+                    <span>Task 3 · 移动端图片缩放<small>双指缩放、单指拖动、双击与“缩放不跳”说明</small></span>
+                    <span class="jcx_tasks_arrow" aria-hidden="true">→</span>
+                </a>
+            </li>
+            <li>
+                <a class="jcx_tasks_link" href="./task4.html">
+                    <span>Task 4 · 摇一摇今日菜谱<small>动作感应、1.5 秒冷却、随机动画与按钮降级</small></span>
+                    <span class="jcx_tasks_arrow" aria-hidden="true">→</span>
+                </a>
+            </li>
+        </ul>
+        <a class="jcx_tasks_home" href="../the-best-ever/index.html">返回课堂首页 →</a>
+    </main>
+</body>
+</html>

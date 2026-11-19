@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Task 4：devicemotion 摇一摇今日菜谱与降级方案">
+    <title>Task 4 · 摇一摇今日菜谱</title>
+    <style>
+        :root {
+            --jcx_ink: #312820;
+            --jcx_muted: #807469;
+            --jcx_paper: #f7f0e4;
+            --jcx_card: #fffaf0;
+            --jcx_red: #b94f3b;
+            --jcx_gold: #e9b75e;
+            --jcx_line: #e2d7c7;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            color: var(--jcx_ink);
+            background: var(--jcx_paper);
+            font-family: "Microsoft YaHei", "PingFang SC", sans-serif;
+            line-height: 1.85;
+        }
+
+        a {
+            color: inherit;
+        }
+
+        .jcx_page {
+            width: min(960px, calc(100% - 40px));
+            margin: 0 auto;
+        }
+
+        .jcx_topbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 18px;
+            padding: 24px 0;
+            border-bottom: 1px solid var(--jcx_line);
+            font-size: 13px;
+        }
+
+        .jcx_brand {
+            color: var(--jcx_red);
+            font-weight: 800;
+            letter-spacing: 0.14em;
+        }
+
+        .jcx_nav {
+            display: flex;
+            gap: 20px;
+        }
+
+        .jcx_nav a {
+            text-decoration: none;
+        }
+
+        .jcx_nav a:hover {
+            color: var(--jcx_red);
+        }
+
+        .jcx_hero {
+            display: grid;
+            grid-template-columns: 1fr auto;
+            gap: 28px;
+            align-items: end;
+            padding: 64px 0 42px;
+        }
+
+        .jcx_kicker {
+            margin: 0 0 12px;
+            color: var(--jcx_red);
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 0.2em;
+        }
+
+        .jcx_title {
+            margin: 0;
+            font-family: Georgia, "Microsoft YaHei", serif;
+            font-size: clamp(38px, 7vw, 64px);
+            font-weight: 400;
+            line-height: 1.25;
+        }
+
+        .jcx_intro {
+            max-width: 660px;
+            margin: 20px 0 0;
+            color: var(--jcx_muted);
+        }
+
+        .jcx_demo_button {
+            display: inline-block;
+            padding: 13px 22px;
+            color: #fffaf0;
+            background: var(--jcx_red);
+            border-radius: 999px;
+            font-size: 13px;
+            font-weight: 700;
+            text-decoration: none;
+            white-space: nowrap;
+        }
+
+        .jcx_demo_button:hover {
+            background: #9e3f2e;
+        }
+
+        .jcx_features {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 14px;
+            margin-bottom: 42px;
+        }
+
+        .jcx_feature {
+            padding: 24px;
+            background: var(--jcx_card);
+            border: 1px solid var(--jcx_line);
+        }
+
+        .jcx_feature span {
+            color: var(--jcx_red);
+            font-family: Georgia, serif;
+            font-size: 25px;
+        }
+
+        .jcx_feature h2 {
+            margin: 8px 0 6px;
+            font-size: 17px;
+        }
+
+        .jcx_feature p {
+            margin: 0;
+            color: var(--jcx_muted);
+            font-size: 13px;
+        }
+
+        .jcx_explain {
+            padding: clamp(26px, 5vw, 44px);
+            background: #312820;
+            border-radius: 18px;
+            color: #fff5e8;
+        }
+
+        .jcx_explain .jcx_kicker {
+            color: var(--jcx_gold);
+        }
+
+        .jcx_explain h2 {
+            margin: 0 0 18px;
+            font-family: Georgia, "Microsoft YaHei", serif;
+            font-size: clamp(27px, 5vw, 40px);
+            font-weight: 400;
+        }
+
+        .jcx_explain p {
+            color: #d1c3b4;
+        }
+
+        .jcx_formula {
+            margin: 22px 0;
+            padding: 22px;
+            overflow-x: auto;
+            color: var(--jcx_gold);
+            background: #211b16;
+            border-radius: 10px;
+            font-family: Consolas, "Courier New", monospace;
+            font-size: 13px;
+            line-height: 2;
+            white-space: pre;
+        }
+
+        .jcx_explain ul {
+            margin: 0;
+            padding-left: 22px;
+            color: #d1c3b4;
+        }
+
+        .jcx_explain strong {
+            color: #fff5e8;
+        }
+
+        .jcx_footer {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 18px;
+            padding: 30px 0 40px;
+            color: var(--jcx_muted);
+            font-size: 13px;
+        }
+
+        .jcx_back {
+            color: var(--jcx_red);
+            font-weight: 700;
+            text-decoration: none;
+        }
+
+        @media (max-width: 680px) {
+            .jcx_page {
+                width: min(100% - 28px, 960px);
+            }
+
+            .jcx_hero {
+                grid-template-columns: 1fr;
+                padding-top: 44px;
+            }
+
+            .jcx_demo_button {
+                justify-self: start;
+            }
+
+            .jcx_features {
+                grid-template-columns: 1fr;
+            }
+
+            .jcx_footer {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="jcx_page">
+        <header class="jcx_topbar">
+            <span class="jcx_brand">TASK 04 · DEVICE MOTION</span>
+            <nav class="jcx_nav" aria-label="页面导航">
+                <a href="./tasks.html">tasks</a>
+                <a href="../mobile-sensor.html">摇一摇演示</a>
+                <a href="../the-best-ever/index.html">课堂首页</a>
+            </nav>
+        </header>
+
+        <main>
+            <section class="jcx_hero">
+                <div>
+                    <p class="jcx_kicker">SHAKE FOR TODAY'S MENU</p>
+                    <h1 class="jcx_title">摇一摇，决定今天吃什么。</h1>
+                    <p class="jcx_intro">通过 devicemotion 读取包含重力的三轴加速度，检测有效摇动后随机抽取菜谱；不支持传感器时，仍可通过按钮完成抽取。</p>
+                </div>
+                <a class="jcx_demo_button" href="../mobile-sensor.html">打开 mobile-sensor 演示 →</a>
+            </section>
+
+            <section class="jcx_features" aria-label="摇一摇功能">
+                <article class="jcx_feature">
+                    <span>01</span>
+                    <h2>三轴合成加速度</h2>
+                    <p>读取 accelerationIncludingGravity 的 x、y、z 数值，通过平方和开根号得到合成加速度。</p>
+                </article>
+                <article class="jcx_feature">
+                    <span>02</span>
+                    <h2>阈值与冷却</h2>
+                    <p>合成加速度大于 18 才判定为摇动，每次抽取后 1.5 秒内的后续触发都会被忽略。</p>
+                </article>
+                <article class="jcx_feature">
+                    <span>03</span>
+                    <h2>随机结果与动画</h2>
+                    <p>使用 Math.random 从六道菜中随机抽取，结果卡片通过缩放与位移动画弹出。</p>
+                </article>
+                <article class="jcx_feature">
+                    <span>04</span>
+                    <h2>权限与降级</h2>
+                    <p>适配需要授权的移动浏览器；无事件或三秒内无有效数据时，显示不支持提示并保留按钮。</p>
+                </article>
+            </section>
+
+            <section class="jcx_explain">
+                <p class="jcx_kicker">IMPLEMENTATION NOTES</p>
+                <h2>如何识别一次有效摇动？</h2>
+                <p>每次 devicemotion 触发都会重新计算三轴合成值，但只有超过阈值且不在冷却期时才会真正抽取。</p>
+                <div class="jcx_formula">jcx_magnitude = Math.sqrt(
+    jcx_x * jcx_x + jcx_y * jcx_y + jcx_z * jcx_z
+);
+
+if (jcx_magnitude > 18 && jcx_now - jcx_lastTrigger >= 1500) {
+    // 随机抽取一道菜并播放弹出动画
+}</div>
+                <ul>
+                    <li><strong>阈值过滤：</strong>忽略静止或轻微移动，减少日常握持造成的误触。</li>
+                    <li><strong>冷却去重：</strong>一次摇动通常连续产生多个事件，1.5 秒冷却确保只抽取一次。</li>
+                    <li><strong>权限适配：</strong>需要用户授权时显示“开启摇一摇权限”按钮，授权失败则进入降级状态。</li>
+                    <li><strong>可用性保障：</strong>“点我抽一次”与传感器共用同一个抽取函数，桌面端也能体验完整功能。</li>
+                </ul>
+            </section>
+        </main>
+
+        <footer class="jcx_footer">
+            <span>Task 4 · mobile-sensor.html</span>
+            <a class="jcx_back" href="./tasks.html">返回 tasks 任务首页 →</a>
+        </footer>
+    </div>
+</body>
+</html>

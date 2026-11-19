@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="description" content="支持双指缩放、单指拖动和双击切换的移动端图片查看器">
+    <title>Mobile Zoom · 移动端图片查看器</title>
+    <style>
+        :root {
+            --jcx_bg: #111310;
+            --jcx_panel: #1b1e19;
+            --jcx_text: #f0f1e8;
+            --jcx_muted: #a3a89b;
+            --jcx_accent: #d5ed8b;
+            --jcx_line: rgba(240, 241, 232, 0.14);
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            color: var(--jcx_text);
+            background: var(--jcx_bg);
+            font-family: "Microsoft YaHei", "PingFang SC", sans-serif;
+            line-height: 1.7;
+        }
+
+        a {
+            color: inherit;
+        }
+
+        .jcx_app {
+            width: min(100%, 580px);
+            margin: 0 auto;
+            padding: 20px 18px 38px;
+        }
+
+        .jcx_topbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            padding-bottom: 18px;
+            border-bottom: 1px solid var(--jcx_line);
+            font-size: 12px;
+        }
+
+        .jcx_brand {
+            color: var(--jcx_accent);
+            font-weight: 800;
+            letter-spacing: 0.14em;
+        }
+
+        .jcx_nav {
+            display: flex;
+            gap: 16px;
+        }
+
+        .jcx_nav a {
+            color: var(--jcx_muted);
+            text-decoration: none;
+        }
+
+        .jcx_nav a:hover {
+            color: var(--jcx_text);
+        }
+
+        .jcx_heading {
+            padding: 32px 0 22px;
+        }
+
+        .jcx_kicker {
+            margin: 0 0 8px;
+            color: var(--jcx_accent);
+            font-size: 11px;
+            letter-spacing: 0.18em;
+        }
+
+        .jcx_title {
+            margin: 0;
+            font-family: Georgia, "Microsoft YaHei", serif;
+            font-size: clamp(30px, 8vw, 44px);
+            font-weight: 400;
+            line-height: 1.25;
+        }
+
+        .jcx_intro {
+            margin: 12px 0 0;
+            color: var(--jcx_muted);
+            font-size: 13px;
+        }
+
+        .jcx_viewer {
+            position: relative;
+            width: 100%;
+            aspect-ratio: 3 / 4;
+            max-height: 68vh;
+            overflow: hidden;
+            border: 1px solid var(--jcx_line);
+            border-radius: 20px;
+            background: #292d26;
+            touch-action: none;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        .jcx_image {
+            display: block;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transform-origin: 0 0;
+            will-change: transform;
+            pointer-events: none;
+            user-select: none;
+            -webkit-user-select: none;
+            -webkit-user-drag: none;
+        }
+
+        .jcx_scale_badge {
+            position: absolute;
+            right: 14px;
+            bottom: 14px;
+            min-width: 66px;
+            padding: 7px 12px;
+            color: var(--jcx_text);
+            background: rgba(17, 19, 16, 0.76);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 999px;
+            font-family: Consolas, monospace;
+            font-size: 12px;
+            text-align: center;
+            pointer-events: none;
+            backdrop-filter: blur(8px);
+        }
+
+        .jcx_gestures {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1px;
+            margin-top: 18px;
+            overflow: hidden;
+            border: 1px solid var(--jcx_line);
+            border-radius: 12px;
+            background: var(--jcx_line);
+        }
+
+        .jcx_gesture {
+            padding: 16px 10px;
+            background: var(--jcx_panel);
+            text-align: center;
+        }
+
+        .jcx_gesture strong {
+            display: block;
+            color: var(--jcx_accent);
+            font-size: 12px;
+        }
+
+        .jcx_gesture span {
+            display: block;
+            margin-top: 4px;
+            color: var(--jcx_muted);
+            font-size: 11px;
+        }
+
+        .jcx_note {
+            margin: 22px 0 0;
+            padding: 18px;
+            color: var(--jcx_muted);
+            background: var(--jcx_panel);
+            border-left: 2px solid var(--jcx_accent);
+            font-size: 12px;
+        }
+
+        .jcx_task_link {
+            display: inline-block;
+            margin-top: 22px;
+            color: var(--jcx_accent);
+            font-size: 13px;
+            font-weight: 700;
+            text-decoration: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="jcx_app">
+        <header class="jcx_topbar">
+            <span class="jcx_brand">MOBILE ZOOM</span>
+            <nav class="jcx_nav" aria-label="页面导航">
+                <a href="./11.18/task3.html">Task 3</a>
+                <a href="./11.18/tasks.html">tasks</a>
+                <a href="./the-best-ever/index.html">课堂首页</a>
+            </nav>
+        </header>
+
+        <main>
+            <section class="jcx_heading">
+                <p class="jcx_kicker">PINCH · PAN · DOUBLE TAP</p>
+                <h1 class="jcx_title">靠近一点，看见更多细节。</h1>
+                <p class="jcx_intro">双指以中点为基准缩放 1～4 倍，放大后单指拖动，双击在 1x 与 2x 之间切换。</p>
+            </section>
+
+            <div class="jcx_viewer" id="jcx_viewer" aria-label="可缩放的海岸风景图片">
+                <img
+                    class="jcx_image"
+                    id="jcx_image"
+                    src="https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=high%20resolution%20realistic%20editorial%20photograph%20of%20a%20secluded%20Mediterranean%20coastal%20village%20at%20golden%20hour%2C%20detailed%20pastel%20buildings%2C%20turquoise%20sea%2C%20dramatic%20cliffs%2C%20natural%20light%2C%20no%20text%2C%20no%20watermark&image_size=portrait_4_3"
+                    alt="金色阳光下的地中海海岸村庄与蓝色海面"
+                    draggable="false"
+                >
+                <output class="jcx_scale_badge" id="jcx_scale-value" aria-live="polite">1.00×</output>
+            </div>
+
+            <section class="jcx_gestures" aria-label="手势操作说明">
+                <div class="jcx_gesture"><strong>双指捏合</strong><span>1x ～ 4x 缩放</span></div>
+                <div class="jcx_gesture"><strong>单指拖动</strong><span>放大后移动</span></div>
+                <div class="jcx_gesture"><strong>快速双击</strong><span>1x / 2x 切换</span></div>
+            </section>
+
+            <p class="jcx_note">缩放过程中不使用过渡，避免手势延迟；双击和松手校正边界时使用 0.25 秒过渡。两指中点下的图像位置会在缩放前后保持不变。</p>
+            <a class="jcx_task_link" href="./11.18/task3.html">查看“缩放不跳”的实现说明 →</a>
+        </main>
+    </div>
+
+    <script>
+        const jcx_viewer = document.getElementById("jcx_viewer");
+        const jcx_image = document.getElementById("jcx_image");
+        const jcx_scaleValue = document.getElementById("jcx_scale-value");
+
+        let jcx_scale = 1;
+        let jcx_x = 0;
+        let jcx_y = 0;
+        let jcx_mode = "idle";
+        let jcx_rect = null;
+        let jcx_startClientX = 0;
+        let jcx_startClientY = 0;
+        let jcx_originX = 0;
+        let jcx_originY = 0;
+        let jcx_pinchDistance = 1;
+        let jcx_pinchScale = 1;
+        let jcx_anchorX = 0;
+        let jcx_anchorY = 0;
+        let jcx_gestureMoved = false;
+        let jcx_multiTouch = false;
+        let jcx_gestureStart = 0;
+        let jcx_lastTapTime = 0;
+        let jcx_lastTapX = 0;
+        let jcx_lastTapY = 0;
+
+        function jcx_clamp(jcx_value, jcx_min, jcx_max) {
+            return Math.min(Math.max(jcx_value, jcx_min), jcx_max);
+        }
+
+        function jcx_applyTransform(jcx_animate) {
+            jcx_image.style.transition = jcx_animate ? "transform 0.25s ease" : "none";
+            jcx_image.style.transform = "translate3d(" + jcx_x + "px," + jcx_y + "px,0) scale(" + jcx_scale + ")";
+            jcx_scaleValue.textContent = jcx_scale.toFixed(2) + "×";
+        }
+
+        function jcx_clampPosition() {
+            if (jcx_scale <= 1) {
+                jcx_scale = 1;
+                jcx_x = 0;
+                jcx_y = 0;
+                return;
+            }
+
+            const jcx_width = jcx_viewer.clientWidth;
+            const jcx_height = jcx_viewer.clientHeight;
+            jcx_x = jcx_clamp(jcx_x, jcx_width * (1 - jcx_scale), 0);
+            jcx_y = jcx_clamp(jcx_y, jcx_height * (1 - jcx_scale), 0);
+        }
+
+        function jcx_pointFromTouch(jcx_touch) {
+            return {
+                jcx_x: jcx_touch.clientX - jcx_rect.left,
+                jcx_y: jcx_touch.clientY - jcx_rect.top
+            };
+        }
+
+        function jcx_getDistance(jcx_touches) {
+            return Math.hypot(
+                jcx_touches[0].clientX - jcx_touches[1].clientX,
+                jcx_touches[0].clientY - jcx_touches[1].clientY
+            );
+        }
+
+        function jcx_getMidpoint(jcx_touches) {
+            return {
+                jcx_x: (jcx_touches[0].clientX + jcx_touches[1].clientX) / 2 - jcx_rect.left,
+                jcx_y: (jcx_touches[0].clientY + jcx_touches[1].clientY) / 2 - jcx_rect.top
+            };
+        }
+
+        function jcx_beginSingle(jcx_touch) {
+            jcx_startClientX = jcx_touch.clientX;
+            jcx_startClientY = jcx_touch.clientY;
+            jcx_originX = jcx_x;
+            jcx_originY = jcx_y;
+            jcx_mode = jcx_scale > 1 ? "pan" : "tap";
+        }
+
+        function jcx_beginPinch(jcx_touches) {
+            const jcx_midpoint = jcx_getMidpoint(jcx_touches);
+            jcx_pinchDistance = Math.max(jcx_getDistance(jcx_touches), 1);
+            jcx_pinchScale = jcx_scale;
+            jcx_anchorX = (jcx_midpoint.jcx_x - jcx_x) / jcx_scale;
+            jcx_anchorY = (jcx_midpoint.jcx_y - jcx_y) / jcx_scale;
+            jcx_mode = "pinch";
+            jcx_multiTouch = true;
+            jcx_gestureMoved = true;
+            jcx_image.style.transition = "none";
+        }
+
+        function jcx_zoomAt(jcx_point, jcx_targetScale) {
+            const jcx_previousScale = jcx_scale;
+            jcx_x = jcx_point.jcx_x - (jcx_point.jcx_x - jcx_x) * (jcx_targetScale / jcx_previousScale);
+            jcx_y = jcx_point.jcx_y - (jcx_point.jcx_y - jcx_y) * (jcx_targetScale / jcx_previousScale);
+            jcx_scale = jcx_targetScale;
+            jcx_clampPosition();
+            jcx_applyTransform(true);
+        }
+
+        function jcx_handleTap(jcx_touch, jcx_now) {
+            const jcx_point = jcx_pointFromTouch(jcx_touch);
+            const jcx_tapDistance = Math.hypot(jcx_point.jcx_x - jcx_lastTapX, jcx_point.jcx_y - jcx_lastTapY);
+
+            if (jcx_now - jcx_lastTapTime < 300 && jcx_tapDistance < 32) {
+                jcx_zoomAt(jcx_point, jcx_scale > 1 ? 1 : 2);
+                jcx_lastTapTime = 0;
+            } else {
+                jcx_lastTapTime = jcx_now;
+                jcx_lastTapX = jcx_point.jcx_x;
+                jcx_lastTapY = jcx_point.jcx_y;
+                jcx_clampPosition();
+                jcx_applyTransform(true);
+            }
+        }
+
+        jcx_viewer.addEventListener("touchstart", function (jcx_event) {
+            jcx_rect = jcx_viewer.getBoundingClientRect();
+            jcx_image.style.transition = "none";
+
+            if (jcx_event.touches.length >= 2) {
+                jcx_beginPinch(jcx_event.touches);
+            } else if (jcx_event.touches.length === 1) {
+                jcx_gestureStart = Date.now();
+                jcx_gestureMoved = false;
+                jcx_multiTouch = false;
+                jcx_beginSingle(jcx_event.touches[0]);
+            }
+        }, { passive: true });
+
+        jcx_viewer.addEventListener("touchmove", function (jcx_event) {
+            if (jcx_mode === "pinch" && jcx_event.touches.length >= 2) {
+                jcx_event.preventDefault();
+                const jcx_distance = Math.max(jcx_getDistance(jcx_event.touches), 1);
+                const jcx_midpoint = jcx_getMidpoint(jcx_event.touches);
+                const jcx_nextScale = jcx_clamp(jcx_pinchScale * jcx_distance / jcx_pinchDistance, 1, 4);
+
+                jcx_scale = jcx_nextScale;
+                jcx_x = jcx_midpoint.jcx_x - jcx_anchorX * jcx_nextScale;
+                jcx_y = jcx_midpoint.jcx_y - jcx_anchorY * jcx_nextScale;
+                jcx_applyTransform(false);
+                return;
+            }
+
+            if (jcx_event.touches.length === 1 && (jcx_mode === "pan" || jcx_mode === "tap")) {
+                const jcx_touch = jcx_event.touches[0];
+                const jcx_deltaX = jcx_touch.clientX - jcx_startClientX;
+                const jcx_deltaY = jcx_touch.clientY - jcx_startClientY;
+
+                if (Math.abs(jcx_deltaX) > 6 || Math.abs(jcx_deltaY) > 6) {
+                    jcx_gestureMoved = true;
+                }
+
+                if (jcx_mode === "pan" && jcx_scale > 1) {
+                    jcx_event.preventDefault();
+                    jcx_x = jcx_originX + jcx_deltaX;
+                    jcx_y = jcx_originY + jcx_deltaY;
+                    jcx_applyTransform(false);
+                }
+            }
+        }, { passive: false });
+
+        jcx_viewer.addEventListener("touchend", function (jcx_event) {
+            const jcx_now = Date.now();
+
+            if (jcx_event.touches.length >= 2) {
+                jcx_beginPinch(jcx_event.touches);
+                return;
+            }
+
+            if (jcx_event.touches.length === 1) {
+                jcx_beginSingle(jcx_event.touches[0]);
+                jcx_gestureMoved = true;
+                return;
+            }
+
+            const jcx_isTap = !jcx_multiTouch && !jcx_gestureMoved && jcx_now - jcx_gestureStart < 350;
+            if (jcx_isTap) {
+                jcx_handleTap(jcx_event.changedTouches[0], jcx_now);
+            } else {
+                jcx_clampPosition();
+                jcx_applyTransform(true);
+            }
+
+            jcx_mode = "idle";
+            jcx_multiTouch = false;
+            jcx_gestureMoved = false;
+        }, { passive: true });
+
+        jcx_viewer.addEventListener("touchcancel", function () {
+            jcx_mode = "idle";
+            jcx_multiTouch = false;
+            jcx_gestureMoved = false;
+            jcx_clampPosition();
+            jcx_applyTransform(true);
+        }, { passive: true });
+    </script>
+</body>
+</html>

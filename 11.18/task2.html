@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Task 2：使用原生 Touch 事件切换四道美食卡片">
+    <title>Task 2 · 移动美食手势</title>
+    <style>
+        :root {
+            --jcx_ink: #20201d;
+            --jcx_muted: #77736a;
+            --jcx_paper: #f4f0e8;
+            --jcx_line: rgba(32, 32, 29, 0.13);
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            color: var(--jcx_ink);
+            background: var(--jcx_paper);
+            font-family: "Microsoft YaHei", "PingFang SC", sans-serif;
+            line-height: 1.7;
+        }
+
+        a {
+            color: inherit;
+        }
+
+        .jcx_app {
+            width: min(100%, 520px);
+            min-height: 100vh;
+            margin: 0 auto;
+            padding: 20px 20px 40px;
+        }
+
+        .jcx_topbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 18px;
+            padding-bottom: 20px;
+            font-size: 12px;
+        }
+
+        .jcx_brand {
+            font-weight: 800;
+            letter-spacing: 0.14em;
+        }
+
+        .jcx_nav {
+            display: flex;
+            gap: 16px;
+        }
+
+        .jcx_nav a {
+            color: var(--jcx_muted);
+            text-decoration: none;
+        }
+
+        .jcx_nav a:hover {
+            color: var(--jcx_ink);
+        }
+
+        .jcx_heading {
+            margin: 26px 0 24px;
+        }
+
+        .jcx_kicker {
+            margin: 0 0 8px;
+            color: #a6543f;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 0.2em;
+        }
+
+        .jcx_title {
+            margin: 0;
+            font-family: Georgia, "Microsoft YaHei", serif;
+            font-size: clamp(32px, 9vw, 46px);
+            font-weight: 400;
+            line-height: 1.25;
+        }
+
+        .jcx_subtitle {
+            margin: 12px 0 0;
+            color: var(--jcx_muted);
+            font-size: 14px;
+        }
+
+        .jcx_dish {
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            min-height: 480px;
+            padding: 30px 28px 26px;
+            overflow: hidden;
+            color: #fff;
+            background: linear-gradient(145deg, #b75c3d, #62372f);
+            border-radius: 28px;
+            box-shadow: 0 24px 50px rgba(63, 43, 32, 0.2);
+            touch-action: pan-y;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        .jcx_dish::before,
+        .jcx_dish::after {
+            position: absolute;
+            content: "";
+            pointer-events: none;
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            border-radius: 50%;
+        }
+
+        .jcx_dish::before {
+            top: -100px;
+            right: -110px;
+            width: 290px;
+            height: 290px;
+        }
+
+        .jcx_dish::after {
+            right: 42px;
+            bottom: 100px;
+            width: 90px;
+            height: 90px;
+            background: rgba(255, 255, 255, 0.08);
+        }
+
+        .jcx_changing {
+            animation: jcx_enter 0.3s ease both;
+        }
+
+        @keyframes jcx_enter {
+            from {
+                opacity: 0.25;
+                transform: translateX(var(--jcx_enter_from));
+            }
+
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .jcx_dish_top,
+        .jcx_dish_content,
+        .jcx_dish_bottom {
+            position: relative;
+            z-index: 1;
+        }
+
+        .jcx_dish_top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 11px;
+            letter-spacing: 0.16em;
+        }
+
+        .jcx_dish_number {
+            display: grid;
+            width: 44px;
+            height: 44px;
+            place-items: center;
+            border: 1px solid rgba(255, 255, 255, 0.45);
+            border-radius: 50%;
+            font-family: Georgia, serif;
+            font-size: 17px;
+            letter-spacing: 0;
+        }
+
+        .jcx_dish_content {
+            margin: auto 0;
+            padding: 54px 0;
+        }
+
+        .jcx_dish_english {
+            margin: 0 0 12px;
+            color: rgba(255, 255, 255, 0.72);
+            font-size: 11px;
+            letter-spacing: 0.14em;
+            text-transform: uppercase;
+        }
+
+        .jcx_dish_name {
+            max-width: 340px;
+            margin: 0;
+            font-family: Georgia, "Microsoft YaHei", serif;
+            font-size: clamp(36px, 10vw, 50px);
+            font-weight: 400;
+            line-height: 1.25;
+        }
+
+        .jcx_dish_description {
+            max-width: 340px;
+            margin: 22px 0 0;
+            color: rgba(255, 255, 255, 0.82);
+            font-size: 14px;
+        }
+
+        .jcx_dish_bottom {
+            padding-top: 20px;
+            border-top: 1px solid rgba(255, 255, 255, 0.28);
+        }
+
+        .jcx_dish_meta {
+            margin: 0 0 8px;
+            color: rgba(255, 255, 255, 0.75);
+            font-size: 12px;
+        }
+
+        .jcx_counter {
+            margin: 0;
+            font-size: 14px;
+            font-weight: 700;
+            letter-spacing: 0.1em;
+        }
+
+        .jcx_status {
+            min-height: 28px;
+            margin: 16px 0 0;
+            color: #a6543f;
+            font-size: 13px;
+            text-align: center;
+        }
+
+        .jcx_hint {
+            margin: 2px 0 0;
+            color: var(--jcx_muted);
+            font-size: 13px;
+            text-align: center;
+        }
+
+        .jcx_notes {
+            margin-top: 38px;
+            padding: 24px 0;
+            border-top: 1px solid var(--jcx_line);
+        }
+
+        .jcx_notes h2 {
+            margin: 0 0 14px;
+            font-size: 18px;
+        }
+
+        .jcx_notes p {
+            margin: 0;
+            color: var(--jcx_muted);
+            font-size: 13px;
+        }
+
+        .jcx_back {
+            display: inline-block;
+            margin-top: 20px;
+            color: #a6543f;
+            font-size: 13px;
+            font-weight: 700;
+            text-decoration: none;
+        }
+
+        @media (max-width: 380px) {
+            .jcx_app {
+                padding-right: 16px;
+                padding-left: 16px;
+            }
+
+            .jcx_dish {
+                min-height: 440px;
+                padding: 24px 22px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="jcx_app">
+        <header class="jcx_topbar">
+            <span class="jcx_brand">TASK 02 · GESTURE</span>
+            <nav class="jcx_nav" aria-label="页面导航">
+                <a href="./tasks.html">tasks</a>
+                <a href="../the-best-ever/index.html">课堂首页</a>
+            </nav>
+        </header>
+
+        <main>
+            <section class="jcx_heading">
+                <p class="jcx_kicker">SEASONAL TASTING MENU</p>
+                <h1 class="jcx_title">滑动，遇见下一道风味。</h1>
+                <p class="jcx_subtitle">一张卡片，四道菜品。向左或向右滑动卡片开始品鉴。</p>
+            </section>
+
+            <article class="jcx_dish" id="jcx_dish-card" aria-label="美食卡片，可左右滑动切换">
+                <div class="jcx_dish_top">
+                    <span>CHEF'S SELECTION</span>
+                    <span class="jcx_dish_number" id="jcx_dish-number">01</span>
+                </div>
+                <div class="jcx_dish_content">
+                    <p class="jcx_dish_english" id="jcx_dish-english">Truffle Cream Pasta</p>
+                    <h2 class="jcx_dish_name" id="jcx_dish-name">松露奶油意面</h2>
+                    <p class="jcx_dish_description" id="jcx_dish-description">手工宽面裹上细腻奶油酱，以黑松露与帕玛森芝士收束香气，浓郁却不过分厚重。</p>
+                </div>
+                <div class="jcx_dish_bottom">
+                    <p class="jcx_dish_meta" id="jcx_dish-meta">黑松露 · 奶油 · 帕玛森芝士</p>
+                    <p class="jcx_counter" id="jcx_counter">第1/4张</p>
+                </div>
+            </article>
+
+            <p class="jcx_status" id="jcx_status" role="status" aria-live="polite"></p>
+            <p class="jcx_hint">← 左右滑动切换 · 纵向滚动浏览页面 →</p>
+
+            <section class="jcx_notes">
+                <h2>手势说明</h2>
+                <p>横向位移达到 40px 才切换；左滑下一道，右滑上一道。每次有效滑动后冷却 300ms，卡片使用 0.3 秒过渡动画，同时保留页面纵向滚动。</p>
+                <a class="jcx_back" href="./tasks.html">返回 tasks 任务首页 →</a>
+            </section>
+        </main>
+    </div>
+
+    <script>
+        const jcx_dishes = [
+            {
+                jcx_name: "松露奶油意面",
+                jcx_english: "Truffle Cream Pasta",
+                jcx_description: "手工宽面裹上细腻奶油酱，以黑松露与帕玛森芝士收束香气，浓郁却不过分厚重。",
+                jcx_meta: "黑松露 · 奶油 · 帕玛森芝士",
+                jcx_gradient: "linear-gradient(145deg, #b75c3d, #62372f)"
+            },
+            {
+                jcx_name: "香煎三文鱼",
+                jcx_english: "Pan-seared Salmon",
+                jcx_description: "鱼皮煎至金黄酥脆，搭配柠檬黄油与时令芦笋，让清新酸度平衡丰盈油脂。",
+                jcx_meta: "三文鱼 · 柠檬黄油 · 芦笋",
+                jcx_gradient: "linear-gradient(145deg, #237c78, #173f4a)"
+            },
+            {
+                jcx_name: "牛油果鲜虾沙拉",
+                jcx_english: "Avocado Shrimp Salad",
+                jcx_description: "鲜虾、牛油果与嫩叶蔬菜轻盈相遇，佐以青柠油醋汁，呈现明亮而爽口的层次。",
+                jcx_meta: "鲜虾 · 牛油果 · 青柠油醋汁",
+                jcx_gradient: "linear-gradient(145deg, #7c9a52, #36533b)"
+            },
+            {
+                jcx_name: "莓果云朵舒芙蕾",
+                jcx_english: "Berry Cloud Soufflé",
+                jcx_description: "轻盈舒芙蕾如云朵般柔软，搭配酸甜莓果酱与香草奶油，为一餐留下温柔尾韵。",
+                jcx_meta: "综合莓果 · 香草 · 淡奶油",
+                jcx_gradient: "linear-gradient(145deg, #a65d78, #51364f)"
+            }
+        ];
+
+        const jcx_card = document.getElementById("jcx_dish-card");
+        const jcx_number = document.getElementById("jcx_dish-number");
+        const jcx_english = document.getElementById("jcx_dish-english");
+        const jcx_name = document.getElementById("jcx_dish-name");
+        const jcx_description = document.getElementById("jcx_dish-description");
+        const jcx_meta = document.getElementById("jcx_dish-meta");
+        const jcx_counter = document.getElementById("jcx_counter");
+        const jcx_status = document.getElementById("jcx_status");
+        let jcx_index = 0;
+        let jcx_startX = 0;
+        let jcx_startY = 0;
+        let jcx_cooling = false;
+
+        function jcx_renderDish(jcx_enterFrom) {
+            const jcx_dish = jcx_dishes[jcx_index];
+            jcx_number.textContent = String(jcx_index + 1).padStart(2, "0");
+            jcx_english.textContent = jcx_dish.jcx_english;
+            jcx_name.textContent = jcx_dish.jcx_name;
+            jcx_description.textContent = jcx_dish.jcx_description;
+            jcx_meta.textContent = jcx_dish.jcx_meta;
+            jcx_counter.textContent = "第" + (jcx_index + 1) + "/" + jcx_dishes.length + "张";
+            jcx_card.style.background = jcx_dish.jcx_gradient;
+
+            if (jcx_enterFrom) {
+                jcx_card.style.setProperty("--jcx_enter_from", jcx_enterFrom);
+                jcx_card.classList.remove("jcx_changing");
+                void jcx_card.offsetWidth;
+                jcx_card.classList.add("jcx_changing");
+            }
+        }
+
+        jcx_card.addEventListener("touchstart", function (jcx_event) {
+            if (jcx_cooling) return;
+            jcx_startX = jcx_event.changedTouches[0].clientX;
+            jcx_startY = jcx_event.changedTouches[0].clientY;
+        }, { passive: true });
+
+        jcx_card.addEventListener("touchend", function (jcx_event) {
+            if (jcx_cooling) return;
+
+            const jcx_deltaX = jcx_event.changedTouches[0].clientX - jcx_startX;
+            const jcx_deltaY = jcx_event.changedTouches[0].clientY - jcx_startY;
+            if (Math.abs(jcx_deltaX) < 40 || Math.abs(jcx_deltaY) > Math.abs(jcx_deltaX)) return;
+
+            jcx_cooling = true;
+            jcx_status.textContent = "";
+
+            if (jcx_deltaX < 0) {
+                if (jcx_index === jcx_dishes.length - 1) {
+                    jcx_status.textContent = "已经是最后一张";
+                } else {
+                    jcx_index += 1;
+                    jcx_renderDish("28px");
+                }
+            } else {
+                if (jcx_index === 0) {
+                    jcx_status.textContent = "已经是第一张";
+                } else {
+                    jcx_index -= 1;
+                    jcx_renderDish("-28px");
+                }
+            }
+
+            setTimeout(function () {
+                jcx_cooling = false;
+            }, 300);
+        }, { passive: true });
+    </script>
+</body>
+</html>

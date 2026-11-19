@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Task 3：移动端图片查看器与缩放不跳的实现原理">
+    <title>Task 3 · 移动端图片缩放</title>
+    <style>
+        :root {
+            --jcx_ink: #20241f;
+            --jcx_muted: #6c7469;
+            --jcx_paper: #f3f4ed;
+            --jcx_card: #fffef8;
+            --jcx_green: #56723f;
+            --jcx_lime: #d5ed8b;
+            --jcx_line: #d9ded3;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            color: var(--jcx_ink);
+            background: var(--jcx_paper);
+            font-family: "Microsoft YaHei", "PingFang SC", sans-serif;
+            line-height: 1.85;
+        }
+
+        a {
+            color: inherit;
+        }
+
+        .jcx_page {
+            width: min(960px, calc(100% - 40px));
+            margin: 0 auto;
+        }
+
+        .jcx_topbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 18px;
+            padding: 24px 0;
+            border-bottom: 1px solid var(--jcx_line);
+            font-size: 13px;
+        }
+
+        .jcx_brand {
+            color: var(--jcx_green);
+            font-weight: 800;
+            letter-spacing: 0.14em;
+        }
+
+        .jcx_nav {
+            display: flex;
+            gap: 20px;
+        }
+
+        .jcx_nav a {
+            text-decoration: none;
+        }
+
+        .jcx_nav a:hover {
+            color: var(--jcx_green);
+        }
+
+        .jcx_hero {
+            display: grid;
+            grid-template-columns: 1fr auto;
+            gap: 30px;
+            align-items: end;
+            padding: 64px 0 42px;
+        }
+
+        .jcx_kicker {
+            margin: 0 0 12px;
+            color: var(--jcx_green);
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 0.2em;
+        }
+
+        .jcx_title {
+            margin: 0;
+            font-family: Georgia, "Microsoft YaHei", serif;
+            font-size: clamp(38px, 7vw, 66px);
+            font-weight: 400;
+            line-height: 1.2;
+        }
+
+        .jcx_intro {
+            max-width: 650px;
+            margin: 20px 0 0;
+            color: var(--jcx_muted);
+        }
+
+        .jcx_demo_button {
+            display: inline-block;
+            padding: 13px 22px;
+            color: #20241f;
+            background: var(--jcx_lime);
+            border-radius: 999px;
+            font-size: 13px;
+            font-weight: 700;
+            text-decoration: none;
+            white-space: nowrap;
+        }
+
+        .jcx_demo_button:hover {
+            background: #c4df76;
+        }
+
+        .jcx_features {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 14px;
+            margin-bottom: 44px;
+        }
+
+        .jcx_feature {
+            padding: 22px;
+            border: 1px solid var(--jcx_line);
+            background: var(--jcx_card);
+        }
+
+        .jcx_feature span {
+            color: var(--jcx_green);
+            font-family: Georgia, serif;
+            font-size: 24px;
+        }
+
+        .jcx_feature h2 {
+            margin: 8px 0 6px;
+            font-size: 17px;
+        }
+
+        .jcx_feature p {
+            margin: 0;
+            color: var(--jcx_muted);
+            font-size: 13px;
+        }
+
+        .jcx_explain {
+            padding: clamp(26px, 5vw, 46px);
+            color: #eef2e8;
+            background: #20241f;
+            border-radius: 18px;
+        }
+
+        .jcx_explain .jcx_kicker {
+            color: var(--jcx_lime);
+        }
+
+        .jcx_explain h2 {
+            margin: 0 0 20px;
+            font-family: Georgia, "Microsoft YaHei", serif;
+            font-size: clamp(28px, 5vw, 42px);
+            font-weight: 400;
+        }
+
+        .jcx_explain > p {
+            color: #b9c1b2;
+        }
+
+        .jcx_formula {
+            margin: 24px 0;
+            padding: 22px;
+            overflow-x: auto;
+            color: var(--jcx_lime);
+            background: #151814;
+            border: 1px solid rgba(213, 237, 139, 0.18);
+            border-radius: 10px;
+            font-family: Consolas, "Courier New", monospace;
+            font-size: 13px;
+            line-height: 2;
+            white-space: pre;
+        }
+
+        .jcx_steps {
+            margin: 24px 0 0;
+            padding: 0;
+            list-style: none;
+            counter-reset: jcx_step;
+        }
+
+        .jcx_steps li {
+            position: relative;
+            padding: 18px 0 18px 48px;
+            border-top: 1px solid rgba(238, 242, 232, 0.13);
+            color: #b9c1b2;
+            counter-increment: jcx_step;
+        }
+
+        .jcx_steps li::before {
+            position: absolute;
+            left: 0;
+            content: "0" counter(jcx_step);
+            color: var(--jcx_lime);
+            font-family: Georgia, serif;
+            font-size: 20px;
+        }
+
+        .jcx_steps strong {
+            color: #eef2e8;
+        }
+
+        .jcx_footer {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 18px;
+            padding: 30px 0 40px;
+            color: var(--jcx_muted);
+            font-size: 13px;
+        }
+
+        .jcx_back {
+            color: var(--jcx_green);
+            font-weight: 700;
+            text-decoration: none;
+        }
+
+        @media (max-width: 680px) {
+            .jcx_page {
+                width: min(100% - 28px, 960px);
+            }
+
+            .jcx_hero {
+                grid-template-columns: 1fr;
+                padding-top: 44px;
+            }
+
+            .jcx_demo_button {
+                justify-self: start;
+            }
+
+            .jcx_features {
+                grid-template-columns: 1fr;
+            }
+
+            .jcx_footer {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="jcx_page">
+        <header class="jcx_topbar">
+            <span class="jcx_brand">TASK 03 · MOBILE ZOOM</span>
+            <nav class="jcx_nav" aria-label="页面导航">
+                <a href="./tasks.html">tasks</a>
+                <a href="../mobile-zoom.html">查看器</a>
+                <a href="../the-best-ever/index.html">课堂首页</a>
+            </nav>
+        </header>
+
+        <main>
+            <section class="jcx_hero">
+                <div>
+                    <p class="jcx_kicker">TOUCH GESTURE STUDY</p>
+                    <h1 class="jcx_title">移动端图片查看器</h1>
+                    <p class="jcx_intro">原生 Touch 事件实现双指缩放、放大后单指拖动、边界校正和双击切换，并保证整个手势过程不发生缩放跳动。</p>
+                </div>
+                <a class="jcx_demo_button" href="../mobile-zoom.html">打开 mobile-zoom 演示 →</a>
+            </section>
+
+            <section class="jcx_features" aria-label="查看器功能">
+                <article class="jcx_feature">
+                    <span>01</span>
+                    <h2>双指中点缩放</h2>
+                    <p>记录初始两指距离，按当前距离与初始距离的比例，将缩放倍率限制在 1～4 倍。</p>
+                </article>
+                <article class="jcx_feature">
+                    <span>02</span>
+                    <h2>单指拖动与边界</h2>
+                    <p>倍率大于 1 时可拖动图片，松手后根据容器尺寸和当前倍率限制横向、纵向位移。</p>
+                </article>
+                <article class="jcx_feature">
+                    <span>03</span>
+                    <h2>双击切换倍率</h2>
+                    <p>识别 300ms 内的两次轻点，以点击位置为中心，在 1x 与 2x 之间切换。</p>
+                </article>
+                <article class="jcx_feature">
+                    <span>04</span>
+                    <h2>区分手势与过渡</h2>
+                    <p>触摸移动时关闭 CSS 过渡，双击及松手校正时使用 0.25 秒过渡，兼顾跟手与平滑。</p>
+                </article>
+            </section>
+
+            <section class="jcx_explain" id="jcx_no-jump">
+                <p class="jcx_kicker">THE KEY TO A STABLE PINCH</p>
+                <h2>如何保证“缩放不跳”？</h2>
+                <p>关键不是只修改 scale，而是同时修正 translate。双指开始时，我把两指中点转换成图片内部坐标，并将它保存为固定锚点；之后的每一帧，都用新的中点和新的倍率反算位移。</p>
+
+                <div class="jcx_formula">// 双指开始：记录中点下的图像锚点
+jcx_anchorX = (jcx_midX - jcx_x) / jcx_scale;
+jcx_anchorY = (jcx_midY - jcx_y) / jcx_scale;
+
+// 双指移动：让同一个锚点始终位于当前中点下
+jcx_x = jcx_currentMidX - jcx_anchorX * jcx_nextScale;
+jcx_y = jcx_currentMidY - jcx_anchorY * jcx_nextScale;</div>
+
+                <ol class="jcx_steps">
+                    <li><strong>锚点固定：</strong>缩放前中点指向图像的哪个细节，缩放后它仍位于当前中点下，因此视觉内容不会突然偏移。</li>
+                    <li><strong>手势接续：</strong>第二根手指加入时，以当前 scale 和 translate 重新建立双指锚点；双指变单指时，也从当前位置重新记录拖动起点，不回退到旧状态。</li>
+                    <li><strong>变换原点统一：</strong>图片始终使用 <code>transform-origin: 0 0</code>，位移和缩放采用同一套坐标计算，避免浏览器默认中心缩放与公式不一致。</li>
+                    <li><strong>动画不插入手势：</strong>touchmove 中关闭 transition，直接同步手指位置；只有双击和松手边界校正使用 0.25 秒动画，避免画面追赶手指产生跳动。</li>
+                </ol>
+            </section>
+        </main>
+
+        <footer class="jcx_footer">
+            <span>Task 3 · mobile-zoom.html</span>
+            <a class="jcx_back" href="./tasks.html">返回 tasks 任务首页 →</a>
+        </footer>
+    </div>
+</body>
+</html>

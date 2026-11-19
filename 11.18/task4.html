@@ -203,6 +203,23 @@
             text-decoration: none;
         }
 
+        .jcx_video_section {
+            margin-top: 36px;
+        }
+
+        .jcx_video_heading {
+            margin: 0 0 14px;
+            font-size: 18px;
+        }
+
+        .jcx_demo_video {
+            display: block;
+            width: 100%;
+            background: #312820;
+            border-radius: 14px;
+            box-shadow: 0 16px 36px rgba(49, 40, 32, 0.14);
+        }
+
         @media (max-width: 680px) {
             .jcx_page {
                 width: min(100% - 28px, 960px);
@@ -289,6 +306,14 @@ if (jcx_magnitude > 18 && jcx_now - jcx_lastTrigger >= 1500) {
                     <li><strong>权限适配：</strong>需要用户授权时显示“开启摇一摇权限”按钮，授权失败则进入降级状态。</li>
                     <li><strong>可用性保障：</strong>“点我抽一次”与传感器共用同一个抽取函数，桌面端也能体验完整功能。</li>
                 </ul>
+            </section>
+
+            <section class="jcx_video_section" aria-labelledby="jcx_video-title">
+                <h2 class="jcx_video_heading" id="jcx_video-title">Task 4 操作演示视频</h2>
+                <video class="jcx_demo_video" controls preload="metadata" playsinline>
+                    <source src="./jcx_task4_demo.mp4" type="video/mp4">
+                    当前浏览器不支持视频播放，请<a href="./jcx_task4_demo.mp4">下载视频</a>观看。
+                </video>
             </section>
         </main>
 

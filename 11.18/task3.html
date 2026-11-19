@@ -222,6 +222,23 @@
             text-decoration: none;
         }
 
+        .jcx_video_section {
+            margin-top: 36px;
+        }
+
+        .jcx_video_heading {
+            margin: 0 0 14px;
+            font-size: 18px;
+        }
+
+        .jcx_demo_video {
+            display: block;
+            width: 100%;
+            background: #20241f;
+            border-radius: 14px;
+            box-shadow: 0 16px 36px rgba(32, 36, 31, 0.14);
+        }
+
         @media (max-width: 680px) {
             .jcx_page {
                 width: min(100% - 28px, 960px);
@@ -310,6 +327,14 @@ jcx_y = jcx_currentMidY - jcx_anchorY * jcx_nextScale;</div>
                     <li><strong>变换原点统一：</strong>图片始终使用 <code>transform-origin: 0 0</code>，位移和缩放采用同一套坐标计算，避免浏览器默认中心缩放与公式不一致。</li>
                     <li><strong>动画不插入手势：</strong>touchmove 中关闭 transition，直接同步手指位置；只有双击和松手边界校正使用 0.25 秒动画，避免画面追赶手指产生跳动。</li>
                 </ol>
+            </section>
+
+            <section class="jcx_video_section" aria-labelledby="jcx_video-title">
+                <h2 class="jcx_video_heading" id="jcx_video-title">Task 3 操作演示视频</h2>
+                <video class="jcx_demo_video" controls preload="metadata" playsinline>
+                    <source src="./jcx_task3_demo.mp4" type="video/mp4">
+                    当前浏览器不支持视频播放，请<a href="./jcx_task3_demo.mp4">下载视频</a>观看。
+                </video>
             </section>
         </main>
 

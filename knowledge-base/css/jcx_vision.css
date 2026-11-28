@@ -1,0 +1,128 @@
+/* 鞠传祥 —— 图像识别页补充样式（新建，2026-11-28） */
+
+.jcx_vision_nav {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.jcx_vision_layout {
+    max-width: 1220px;
+    margin: 22px auto 0;
+    padding: 0 24px;
+    display: grid;
+    grid-template-columns: minmax(320px, 460px) minmax(0, 1fr);
+    gap: 20px;
+    align-items: start;
+}
+
+.jcx_vision_drop {
+    position: relative;
+    display: grid;
+    place-items: center;
+    min-height: 260px;
+    border: 1.5px dashed #ccc4b2;
+    border-radius: 12px;
+    background: #fbf8f0;
+    padding: 16px;
+    transition: border-color 0.2s ease, background 0.2s ease;
+}
+
+.jcx_vision_drop.jcx_dragover {
+    border-color: var(--jcx_green);
+    background: var(--jcx_green_soft);
+}
+
+.jcx_vision_placeholder {
+    text-align: center;
+}
+
+.jcx_vision_preview {
+    display: block;
+    max-width: 100%;
+    max-height: 380px;
+    border-radius: 10px;
+    object-fit: contain;
+}
+
+.jcx_vision_actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    margin-top: 14px;
+}
+
+.jcx_vision_meta {
+    font-size: 11px;
+    color: var(--jcx_muted);
+}
+
+.jcx_vision_prompt_label {
+    display: block;
+    margin: 16px 0 6px;
+    font-size: 12px;
+    color: var(--jcx_muted);
+}
+
+.jcx_vision_prompt {
+    width: 100%;
+    resize: vertical;
+    border: 1px solid var(--jcx_line);
+    border-radius: 10px;
+    padding: 10px 12px;
+    font-size: 13px;
+    font-family: inherit;
+    line-height: 1.65;
+    background: #fff;
+    color: var(--jcx_ink);
+}
+
+.jcx_vision_prompt:focus {
+    outline: 2px solid rgba(47, 93, 70, 0.2);
+    border-color: var(--jcx_green);
+}
+
+.jcx_vision_result_panel {
+    min-height: 420px;
+    display: flex;
+    flex-direction: column;
+}
+
+.jcx_vision_answer {
+    flex: 1;
+    border: 1px solid var(--jcx_line);
+    border-radius: 12px;
+    background: #fbf8f0;
+    padding: 16px;
+    font-size: 13px;
+    line-height: 1.85;
+    white-space: pre-wrap;
+    word-break: break-word;
+    color: var(--jcx_ink);
+    min-height: 240px;
+}
+
+.jcx_vision_empty {
+    margin: 0;
+    color: var(--jcx_muted);
+    font-size: 12px;
+}
+
+.jcx_vision_answer_meta {
+    margin-top: 10px;
+    font-size: 11px;
+    color: var(--jcx_muted);
+}
+
+@media (max-width: 900px) {
+    .jcx_vision_layout {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 560px) {
+    .jcx_vision_layout {
+        padding: 0 14px;
+    }
+}

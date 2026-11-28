@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<!--
+作者: 鞠传祥
+创建时间: 2026-11-28 22:00
+使用模型: DeepSeek-V4.1-Flash
+功能: AI 应用实践成果展示页，用四张截图介绍在线客服、知识库问答、图像识别与语音识别四个功能。
+-->
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI 应用实践成果 · 鞠传祥</title>
+    <style>
+        :root {
+            --jcx_bg: #f5f1e7;
+            --jcx_card: #fffdf8;
+            --jcx_ink: #23281f;
+            --jcx_muted: #77786c;
+            --jcx_line: #e2dccd;
+            --jcx_green: #2f5d46;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            background: var(--jcx_bg);
+            color: var(--jcx_ink);
+            font-family: "Microsoft YaHei", "PingFang SC", "Hiragino Sans GB", sans-serif;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        .jcx_home_link {
+            position: fixed;
+            left: 14px;
+            top: 14px;
+            z-index: 99;
+            padding: 6px 12px;
+            border-radius: 999px;
+            background: rgba(0, 0, 0, 0.62);
+            color: #fff;
+            font-size: 12px;
+            line-height: 1.2;
+            text-decoration: none;
+            letter-spacing: 0.05em;
+        }
+
+        .jcx_home_link:hover {
+            background: rgba(0, 0, 0, 0.85);
+        }
+
+        .jcx_hero {
+            max-width: 1180px;
+            margin: 0 auto;
+            padding: 96px 24px 34px;
+        }
+
+        .jcx_hero_label {
+            display: inline-block;
+            margin-bottom: 14px;
+            padding: 5px 12px;
+            border: 1px solid var(--jcx_line);
+            border-radius: 999px;
+            font-size: 11px;
+            color: var(--jcx_muted);
+            letter-spacing: 0.14em;
+        }
+
+        .jcx_hero h1 {
+            margin: 0;
+            font-size: clamp(28px, 4.6vw, 46px);
+            line-height: 1.2;
+            letter-spacing: 0.01em;
+        }
+
+        .jcx_hero p {
+            max-width: 640px;
+            margin: 14px 0 0;
+            font-size: 14px;
+            line-height: 1.85;
+            color: var(--jcx_muted);
+        }
+
+        .jcx_showcase {
+            max-width: 1180px;
+            margin: 0 auto;
+            padding: 10px 24px 30px;
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 22px;
+        }
+
+        .jcx_case {
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            background: var(--jcx_card);
+            border: 1px solid var(--jcx_line);
+            border-radius: 16px;
+            box-shadow: 0 14px 34px rgba(35, 40, 31, 0.06);
+            transition: transform 0.25s ease, box-shadow 0.25s ease;
+        }
+
+        .jcx_case:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 20px 44px rgba(35, 40, 31, 0.1);
+        }
+
+        .jcx_case_shot {
+            display: block;
+            position: relative;
+            background: #e8e3d6;
+            border-bottom: 1px solid var(--jcx_line);
+        }
+
+        .jcx_case_shot img {
+            display: block;
+            width: 100%;
+            height: 100%;
+            aspect-ratio: 16 / 10;
+            object-fit: cover;
+            object-position: top center;
+        }
+
+        .jcx_case_body {
+            padding: 18px 20px 20px;
+        }
+
+        .jcx_case_num {
+            font-size: 11px;
+            letter-spacing: 0.16em;
+            color: var(--jcx_green);
+        }
+
+        .jcx_case_body h2 {
+            margin: 6px 0 8px;
+            font-size: 18px;
+        }
+
+        .jcx_case_body p {
+            margin: 0;
+            font-size: 13px;
+            line-height: 1.75;
+            color: var(--jcx_muted);
+        }
+
+        .jcx_case_link {
+            display: inline-block;
+            margin-top: 14px;
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--jcx_green);
+            text-decoration: none;
+            border-bottom: 1px solid rgba(47, 93, 70, 0.3);
+            padding-bottom: 2px;
+        }
+
+        .jcx_case_link:hover {
+            border-bottom-color: var(--jcx_green);
+        }
+
+        .jcx_note {
+            max-width: 1180px;
+            margin: 0 auto;
+            padding: 4px 24px 56px;
+            font-size: 12px;
+            line-height: 1.8;
+            color: var(--jcx_muted);
+        }
+
+        .jcx_note code {
+            padding: 2px 6px;
+            border-radius: 5px;
+            background: #ece7d9;
+            font-family: Consolas, monospace;
+            font-size: 11px;
+        }
+
+        .jcx_footer {
+            border-top: 1px solid var(--jcx_line);
+            padding: 20px 24px 28px;
+            text-align: center;
+            font-size: 12px;
+            color: var(--jcx_muted);
+            letter-spacing: 0.06em;
+        }
+
+        @media (max-width: 780px) {
+            .jcx_showcase {
+                grid-template-columns: 1fr;
+            }
+
+            .jcx_hero {
+                padding-top: 72px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <a id="jcx_homeLink" class="jcx_home_link" href="./the-best-ever/index.html">← 返回首页</a>
+
+    <header class="jcx_hero">
+        <span class="jcx_hero_label">AI PRACTICE / 2026</span>
+        <h1>四个 AI 功能，<br>从对话到多模态。</h1>
+        <p>从大模型对话出发，依次完成知识库检索、图像理解与语音转写：前端原生实现，后端本地运行，全部调用真实模型接口。</p>
+    </header>
+
+    <main class="jcx_showcase">
+        <article class="jcx_case">
+            <a class="jcx_case_shot" href="./showcase-imgs/jcx-support.png" target="_blank" rel="noopener">
+                <img src="./showcase-imgs/jcx-support.png" alt="JCX 在线客服界面截图" loading="lazy">
+            </a>
+            <div class="jcx_case_body">
+                <span class="jcx_case_num">01 / CHAT</span>
+                <h2>JCX 在线客服</h2>
+                <p>深色主题的 AI 客服界面，多轮对话即时回复，回答以 Markdown 步骤清晰呈现。</p>
+            </div>
+        </article>
+
+        <article class="jcx_case">
+            <a class="jcx_case_shot" href="./showcase-imgs/rag-chat.png" target="_blank" rel="noopener">
+                <img src="./showcase-imgs/rag-chat.png" alt="知识库问答控制台截图" loading="lazy">
+            </a>
+            <div class="jcx_case_body">
+                <span class="jcx_case_num">02 / RAG</span>
+                <h2>知识库问答</h2>
+                <p>上传 PDF、DOCX、PPTX 等文件自动解析入库，检索增强生成回答并展示命中的原文片段。</p>
+                <a class="jcx_case_link" href="./knowledge-base/index.html">打开页面 →</a>
+            </div>
+        </article>
+
+        <article class="jcx_case">
+            <a class="jcx_case_shot" href="./showcase-imgs/vision.png" target="_blank" rel="noopener">
+                <img src="./showcase-imgs/vision.png" alt="图像识别控制台截图" loading="lazy">
+            </a>
+            <div class="jcx_case_body">
+                <span class="jcx_case_num">03 / VISION</span>
+                <h2>图像识别</h2>
+                <p>上传一张图片，视觉模型按主体、场景、颜色分层输出结构化的中文描述。</p>
+                <a class="jcx_case_link" href="./knowledge-base/vision.html">打开页面 →</a>
+            </div>
+        </article>
+
+        <article class="jcx_case">
+            <a class="jcx_case_shot" href="./showcase-imgs/speech.png" target="_blank" rel="noopener">
+                <img src="./showcase-imgs/speech.png" alt="语音识别控制台截图" loading="lazy">
+            </a>
+            <div class="jcx_case_body">
+                <span class="jcx_case_num">04 / ASR</span>
+                <h2>语音识别</h2>
+                <p>点击麦克风录音或上传音频，Qwen-Audio 模型把语音转写成文字，实时展示时长与用量。</p>
+                <a class="jcx_case_link" href="./knowledge-base/speech.html">打开页面 →</a>
+            </div>
+        </article>
+    </main>
+
+    <p class="jcx_note">
+        说明：知识库、图像识别与语音识别页面依赖本地后端，需进入 <code>knowledge-base</code> 目录运行
+        <code>python server.py</code> 后访问；GitHub Pages 上仅展示界面与截图。
+    </p>
+
+    <footer class="jcx_footer">
+        鞠传祥 · 高级网页设计课堂实践 · Keep learning, keep building
+    </footer>
+</body>
+</html>

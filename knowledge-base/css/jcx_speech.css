@@ -1,0 +1,99 @@
+/* 鞠传祥 —— 语音识别页补充样式（新建，2026-11-28） */
+
+.jcx_speech_tools {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.jcx_record_box {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    padding: 26px 16px 20px;
+    border: 1.5px dashed #ccc4b2;
+    border-radius: 12px;
+    background: #fbf8f0;
+}
+
+.jcx_record_box.jcx_recording {
+    border-color: var(--jcx_accent);
+    background: #fdf1e9;
+}
+
+.jcx_record_btn {
+    width: 76px;
+    height: 76px;
+    border-radius: 50%;
+    border: none;
+    background: var(--jcx_green);
+    cursor: pointer;
+    display: grid;
+    place-items: center;
+    transition: transform 0.2s ease, background 0.2s ease;
+}
+
+.jcx_record_btn:hover {
+    transform: scale(1.04);
+}
+
+.jcx_record_btn:disabled {
+    background: #a9b3aa;
+    cursor: not-allowed;
+}
+
+.jcx_record_box.jcx_recording .jcx_record_btn {
+    background: var(--jcx_accent);
+    animation: jcx_pulse 1.2s ease-in-out infinite;
+}
+
+.jcx_record_icon {
+    width: 22px;
+    height: 34px;
+    border: 3px solid #fff;
+    border-radius: 12px;
+    position: relative;
+}
+
+.jcx_record_icon::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    bottom: -12px;
+    width: 3px;
+    height: 9px;
+    background: #fff;
+    transform: translateX(-50%);
+}
+
+@keyframes jcx_pulse {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(200, 99, 44, 0.35); }
+    50% { box-shadow: 0 0 0 14px rgba(200, 99, 44, 0); }
+}
+
+.jcx_record_tip {
+    margin: 4px 0 0;
+    font-size: 12px;
+    color: var(--jcx_muted);
+}
+
+.jcx_record_timer {
+    margin: 0;
+    font-family: "Cascadia Code", Consolas, monospace;
+    font-size: 22px;
+    letter-spacing: 0.08em;
+    color: var(--jcx_ink);
+}
+
+.jcx_record_meta {
+    margin: 0;
+    font-size: 11px;
+    color: var(--jcx_muted);
+    min-height: 16px;
+}
+
+.jcx_audio_player {
+    width: 100%;
+    margin-top: 14px;
+}

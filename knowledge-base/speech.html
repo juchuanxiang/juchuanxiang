@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<!--
+作者: 鞠传祥
+创建时间: 2026-11-28 21:45
+使用模型: DeepSeek-V4.1-Flash
+功能: 语音识别页，支持麦克风录音或上传音频，调用七牛 Qwen-Audio-3.0-ASR-Flash 输出文字，并在控制台展示收发数据。
+-->
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>语音识别 · 语音转文字</title>
+    <link rel="stylesheet" href="./css/jcx_rag.css">
+    <link rel="stylesheet" href="./css/jcx_speech.css">
+</head>
+<body>
+    <a id="jcx_homeLink" class="jcx_home_link" href="../the-best-ever/index.html">← 返回首页</a>
+
+    <header class="jcx_header">
+        <div class="jcx_header_inner">
+            <div class="jcx_brand">
+                <span class="jcx_brand_mark" aria-hidden="true">ASR</span>
+                <div>
+                    <h1 class="jcx_title">语音识别控制台</h1>
+                    <p class="jcx_subtitle">麦克风录音 · 上传音频 · 语音转文字</p>
+                </div>
+            </div>
+            <div class="jcx_vision_nav">
+                <a class="jcx_ghost_btn" href="./index.html">知识库问答</a>
+                <a class="jcx_ghost_btn" href="./vision.html">图像识别</a>
+                <span class="jcx_head_status">
+                    <span class="jcx_dot" id="jcx_statusDot" aria-hidden="true"></span>
+                    <span id="jcx_statusText">正在连接服务…</span>
+                </span>
+            </div>
+        </div>
+    </header>
+
+    <main class="jcx_vision_layout">
+        <!-- 左：录音与音频 -->
+        <section class="jcx_panel" aria-labelledby="jcx_record_title">
+            <div class="jcx_panel_head">
+                <h2 id="jcx_record_title">输入语音</h2>
+                <button type="button" class="jcx_ghost_btn" id="jcx_pickAudio">上传音频</button>
+            </div>
+
+            <input type="file" id="jcx_audioInput" accept=".wav,.mp3,.m4a,.aac,.ogg,.webm,.flac,audio/*" hidden>
+
+            <div class="jcx_record_box" id="jcx_recordBox">
+                <button type="button" class="jcx_record_btn" id="jcx_recordBtn" aria-label="开始录音">
+                    <span class="jcx_record_icon" aria-hidden="true"></span>
+                </button>
+                <p class="jcx_record_tip" id="jcx_recordTip">点击麦克风开始录音，最长 60 秒</p>
+                <p class="jcx_record_timer" id="jcx_recordTimer">00:00</p>
+                <p class="jcx_record_meta" id="jcx_recordMeta"></p>
+            </div>
+
+            <audio class="jcx_audio_player" id="jcx_audioPlayer" controls hidden></audio>
+
+            <div class="jcx_vision_actions">
+                <button type="button" class="jcx_primary_btn" id="jcx_recognizeBtn" disabled>开始识别</button>
+                <button type="button" class="jcx_ghost_btn" id="jcx_resetSpeechBtn">清除</button>
+                <span class="jcx_vision_meta" id="jcx_audioMeta"></span>
+            </div>
+
+            <p class="jcx_upload_hint">提示：录音会转为 16kHz 单声道 WAV 后上传；也可以直接上传现成的音频文件。</p>
+        </section>
+
+        <!-- 右：识别结果 -->
+        <section class="jcx_panel jcx_vision_result_panel" aria-labelledby="jcx_speech_title">
+            <div class="jcx_panel_head">
+                <h2 id="jcx_speech_title">识别文字</h2>
+                <div class="jcx_speech_tools">
+                    <button type="button" class="jcx_ghost_btn" id="jcx_copyText" hidden>复制文字</button>
+                    <button type="button" class="jcx_ghost_btn" id="jcx_loadConfig">模型设置</button>
+                </div>
+            </div>
+
+            <div class="jcx_config" id="jcx_config" hidden>
+                <label>接口地址<input type="text" id="jcx_asrBaseUrl" placeholder="https://api.qnaigc.com/v1"></label>
+                <label>语音模型<input type="text" id="jcx_asrModel" placeholder="qwen-audio-3.0-asr-flash"></label>
+                <label>API KEY<input type="password" id="jcx_asrApiKey" placeholder="留空则保持不变"></label>
+                <div class="jcx_config_actions">
+                    <button type="button" class="jcx_primary_btn" id="jcx_saveConfig">保存配置</button>
+                    <span class="jcx_config_tip" id="jcx_configTip"></span>
+                </div>
+            </div>
+
+            <div class="jcx_vision_answer" id="jcx_transcript">
+                <p class="jcx_vision_empty">录一段语音或上传音频，点击「开始识别」，这里会显示转写出来的文字。</p>
+            </div>
+
+            <div class="jcx_vision_answer_meta" id="jcx_transcriptMeta"></div>
+        </section>
+    </main>
+
+    <!-- 底部：控制台 -->
+    <section class="jcx_console" aria-labelledby="jcx_console_title">
+        <div class="jcx_console_head">
+            <h2 id="jcx_console_title">控制台 · 大模型收发数据</h2>
+            <div class="jcx_console_tools">
+                <span class="jcx_console_badge" id="jcx_consoleMode">等待语音</span>
+                <button type="button" class="jcx_ghost_btn" id="jcx_copyConsole">复制</button>
+                <button type="button" class="jcx_ghost_btn" id="jcx_clearConsole">清空</button>
+            </div>
+        </div>
+        <div class="jcx_console_body">
+            <div class="jcx_console_col">
+                <h3>↑ 发送给大模型的数据</h3>
+                <pre id="jcx_reqLog">暂无数据</pre>
+            </div>
+            <div class="jcx_console_col">
+                <h3>↓ 接收自大模型的数据</h3>
+                <pre id="jcx_respLog">暂无数据</pre>
+            </div>
+        </div>
+    </section>
+
+    <script src="./js/jcx_speech.js"></script>
+</body>
+</html>

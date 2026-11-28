@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<!--
+作者: 鞠传祥
+创建时间: 2026-11-28 21:30
+使用模型: DeepSeek-V4.1-Flash
+功能: 图像识别页，上传图片后调用已有 API KEY 的视觉模型返回图片描述，并在控制台展示大模型收发数据。
+-->
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>图像识别 · 视觉描述</title>
+    <link rel="stylesheet" href="./css/jcx_rag.css">
+    <link rel="stylesheet" href="./css/jcx_vision.css">
+</head>
+<body>
+    <a id="jcx_homeLink" class="jcx_home_link" href="../the-best-ever/index.html">← 返回首页</a>
+
+    <header class="jcx_header">
+        <div class="jcx_header_inner">
+            <div class="jcx_brand">
+                <span class="jcx_brand_mark" aria-hidden="true">VL</span>
+                <div>
+                    <h1 class="jcx_title">图像识别控制台</h1>
+                    <p class="jcx_subtitle">上传图片 · 视觉模型 · 自动描述</p>
+                </div>
+            </div>
+            <div class="jcx_vision_nav">
+                <a class="jcx_ghost_btn" href="./index.html">知识库问答</a>
+                <a class="jcx_ghost_btn" href="./speech.html">语音识别</a>
+                <span class="jcx_head_status">
+                    <span class="jcx_dot" id="jcx_statusDot" aria-hidden="true"></span>
+                    <span id="jcx_statusText">正在连接服务…</span>
+                </span>
+            </div>
+        </div>
+    </header>
+
+    <main class="jcx_vision_layout">
+        <!-- 左：上传与预览 -->
+        <section class="jcx_panel" aria-labelledby="jcx_upload_title">
+            <div class="jcx_panel_head">
+                <h2 id="jcx_upload_title">上传图片</h2>
+                <button type="button" class="jcx_ghost_btn" id="jcx_pickFile">选择图片</button>
+            </div>
+
+            <div class="jcx_vision_drop" id="jcx_dropZone">
+                <input type="file" id="jcx_imageInput" accept="image/jpeg,image/png,image/webp,image/gif" hidden>
+                <div class="jcx_vision_placeholder" id="jcx_placeholder">
+                    <div class="jcx_upload_icon" aria-hidden="true">＋</div>
+                    <p class="jcx_upload_text">拖拽图片到这里，或点击「选择图片」</p>
+                    <p class="jcx_upload_hint">支持 JPG / PNG / WEBP / GIF，超过 1280px 会自动压缩</p>
+                </div>
+                <img class="jcx_vision_preview" id="jcx_preview" alt="待识别图片预览" hidden>
+            </div>
+
+            <div class="jcx_vision_actions">
+                <button type="button" class="jcx_primary_btn" id="jcx_analyzeBtn" disabled>开始识别</button>
+                <button type="button" class="jcx_ghost_btn" id="jcx_resetBtn">清除图片</button>
+                <span class="jcx_vision_meta" id="jcx_imageMeta"></span>
+            </div>
+
+            <label class="jcx_vision_prompt_label" for="jcx_prompt">提问 / 描述要求</label>
+            <textarea class="jcx_vision_prompt" id="jcx_prompt" rows="3">请详细描述这张图片的内容，包括主体、场景、颜色、文字（如果可辨认）和可能的用途。</textarea>
+        </section>
+
+        <!-- 右：识别结果 -->
+        <section class="jcx_panel jcx_vision_result_panel" aria-labelledby="jcx_result_title">
+            <div class="jcx_panel_head">
+                <h2 id="jcx_result_title">图片描述</h2>
+                <button type="button" class="jcx_ghost_btn" id="jcx_loadConfig">模型设置</button>
+            </div>
+
+            <div class="jcx_config" id="jcx_config" hidden>
+                <label>接口地址<input type="text" id="jcx_visionBaseUrl" placeholder="https://api.siliconflow.cn/v1"></label>
+                <label>视觉模型<input type="text" id="jcx_visionModel" placeholder="Qwen/Qwen3-VL-8B-Instruct"></label>
+                <label>API KEY<input type="password" id="jcx_visionApiKey" placeholder="留空则保持不变"></label>
+                <div class="jcx_config_actions">
+                    <button type="button" class="jcx_primary_btn" id="jcx_saveConfig">保存配置</button>
+                    <span class="jcx_config_tip" id="jcx_configTip"></span>
+                </div>
+            </div>
+
+            <div class="jcx_vision_answer" id="jcx_answer">
+                <p class="jcx_vision_empty">上传一张图片并点击「开始识别」，这里会显示模型给出的描述。</p>
+            </div>
+
+            <div class="jcx_vision_answer_meta" id="jcx_answerMeta"></div>
+        </section>
+    </main>
+
+    <!-- 底部：控制台 -->
+    <section class="jcx_console" aria-labelledby="jcx_console_title">
+        <div class="jcx_console_head">
+            <h2 id="jcx_console_title">控制台 · 大模型收发数据</h2>
+            <div class="jcx_console_tools">
+                <span class="jcx_console_badge" id="jcx_consoleMode">等待识别</span>
+                <button type="button" class="jcx_ghost_btn" id="jcx_copyConsole">复制</button>
+                <button type="button" class="jcx_ghost_btn" id="jcx_clearConsole">清空</button>
+            </div>
+        </div>
+        <div class="jcx_console_body">
+            <div class="jcx_console_col">
+                <h3>↑ 发送给大模型的数据</h3>
+                <pre id="jcx_reqLog">暂无数据</pre>
+            </div>
+            <div class="jcx_console_col">
+                <h3>↓ 接收自大模型的数据</h3>
+                <pre id="jcx_respLog">暂无数据</pre>
+            </div>
+        </div>
+    </section>
+
+    <script src="./js/jcx_vision.js"></script>
+</body>
+</html>

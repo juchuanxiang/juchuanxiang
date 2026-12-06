@@ -1,0 +1,685 @@
+<!DOCTYPE html>
+<!--
+作者: 鞠传祥    学号: 24002120603
+创建时间: 2026-12-03 22:24
+使用模型: DeepSeek-V4.1-Flash
+功能: 后台管理页，管理员登录后可查看仪表盘（Canvas 图表）并对酒店、用户、预订三类实体增删改查、搜索与分页。
+-->
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>后台管理 · 万豪旅享家</title>
+    <link rel="stylesheet" href="./css/juchuanxiang.css">
+</head>
+<body data-jcx-ai="off">
+    <a id="jcx_homeLink" class="jcx_home_link" href="../the-best-ever/index.html">← 返回首页</a>
+
+    <div class="jcx_admin">
+        <div id="jcx_adminLogin">
+            <form class="jcx_admin_login" id="jcx_adminForm">
+                <h2>后台管理登录</h2>
+                <div class="jcx_field">
+                    <label for="jcx_adminUser">管理员账号</label>
+                    <input type="text" id="jcx_adminUser" placeholder="admin">
+                </div>
+                <div class="jcx_field">
+                    <label for="jcx_adminPwd">密码</label>
+                    <input type="password" id="jcx_adminPwd" placeholder="admin123">
+                </div>
+                <div class="jcx_field">
+                    <label for="jcx_adminCode">验证码</label>
+                    <div class="jcx_captcha_row">
+                        <input type="text" id="jcx_adminCode" maxlength="4" placeholder="4 位字符">
+                        <div id="jcx_adminCaptcha" title="点击刷新">加载中…</div>
+                    </div>
+                </div>
+                <button type="submit" class="jcx_form_btn">登 录</button>
+                <p class="jcx_form_tip">测试管理员：admin / admin123</p>
+            </form>
+        </div>
+
+        <div id="jcx_adminMain" hidden>
+            <div class="jcx_admin_top">
+                <h1>旅享家 · 后台管理</h1>
+                <a href="./index.html">返回前台 →</a>
+            </div>
+
+            <div class="jcx_admin_tabs">
+                <button type="button" class="jcx_admin_tab jcx_active" data-tab="overview">仪表盘</button>
+                <button type="button" class="jcx_admin_tab" data-tab="hotels">酒店管理</button>
+                <button type="button" class="jcx_admin_tab" data-tab="users">用户管理</button>
+                <button type="button" class="jcx_admin_tab" data-tab="bookings">预订管理</button>
+            </div>
+
+            <section class="jcx_admin_panel jcx_active" id="jcx_tab_overview">
+                <div class="jcx_kpi_row" id="jcx_kpis"></div>
+                <div class="jcx_chart_box">
+                    <h3>近 7 天预订量</h3>
+                    <canvas id="jcx_trendChart"></canvas>
+                </div>
+                <div class="jcx_chart_box">
+                    <h3>各分类酒店数量</h3>
+                    <canvas id="jcx_barChart"></canvas>
+                </div>
+                <div class="jcx_table_wrap">
+                    <table class="jcx_table">
+                        <thead><tr><th>ID</th><th>用户</th><th>酒店</th><th>入住</th><th>金额</th><th>状态</th></tr></thead>
+                        <tbody id="jcx_recentBody"></tbody>
+                    </table>
+                </div>
+            </section>
+
+            <section class="jcx_admin_panel" id="jcx_tab_hotels">
+                <div class="jcx_admin_toolbar">
+                    <input type="search" id="jcx_hotelKw" placeholder="搜索酒店名或城市">
+                    <button type="button" id="jcx_hotelSearch">搜索</button>
+                    <button type="button" id="jcx_hotelAdd">+ 新增</button>
+                </div>
+                <div class="jcx_table_wrap">
+                    <table class="jcx_table">
+                        <thead><tr><th>ID</th><th>名称</th><th>城市</th><th>价格</th><th>评分</th><th>状态</th><th>操作</th></tr></thead>
+                        <tbody id="jcx_hotelBody"></tbody>
+                    </table>
+                </div>
+                <div class="jcx_admin_pager" id="jcx_hotelPager"></div>
+            </section>
+
+            <section class="jcx_admin_panel" id="jcx_tab_users">
+                <div class="jcx_admin_toolbar">
+                    <input type="search" id="jcx_userKw" placeholder="搜索用户名或姓名">
+                    <button type="button" id="jcx_userSearch">搜索</button>
+                    <button type="button" id="jcx_userAdd">+ 新增用户</button>
+                </div>
+                <div class="jcx_table_wrap">
+                    <table class="jcx_table">
+                        <thead><tr><th>ID</th><th>用户名</th><th>姓名</th><th>手机号</th><th>角色</th><th>状态</th><th>操作</th></tr></thead>
+                        <tbody id="jcx_userBody"></tbody>
+                    </table>
+                </div>
+                <div class="jcx_admin_pager" id="jcx_userPager"></div>
+            </section>
+
+            <section class="jcx_admin_panel" id="jcx_tab_bookings">
+                <div class="jcx_admin_toolbar">
+                    <input type="search" id="jcx_bookingKw" placeholder="搜索用户或酒店">
+                    <select id="jcx_bookingStatus">
+                        <option value="">全部状态</option>
+                        <option value="confirmed">已确认</option>
+                        <option value="pending">待确认</option>
+                        <option value="cancelled">已取消</option>
+                    </select>
+                    <button type="button" id="jcx_bookingSearch">搜索</button>
+                    <button type="button" id="jcx_bookingAdd">+ 新增预订</button>
+                </div>
+                <div class="jcx_table_wrap">
+                    <table class="jcx_table">
+                        <thead><tr><th>ID</th><th>用户</th><th>酒店</th><th>日期</th><th>金额</th><th>状态</th><th>操作</th></tr></thead>
+                        <tbody id="jcx_bookingBody"></tbody>
+                    </table>
+                </div>
+                <div class="jcx_admin_pager" id="jcx_bookingPager"></div>
+            </section>
+        </div>
+    </div>
+
+    <div class="jcx_modal" id="jcx_hotelModal">
+        <form class="jcx_modal_card" id="jcx_hotelForm">
+            <h3 id="jcx_modalTitle">新增酒店</h3>
+            <input type="hidden" id="jcx_fId">
+            <div class="jcx_field"><label>酒店名称</label><input type="text" id="jcx_fName" required></div>
+            <div class="jcx_field"><label>城市</label><input type="text" id="jcx_fCity" required></div>
+            <div class="jcx_field"><label>分类</label><select id="jcx_fCategory"></select></div>
+            <div class="jcx_field"><label>每晚价格</label><input type="number" id="jcx_fPrice" min="1" required></div>
+            <div class="jcx_field"><label>评分</label><input type="number" id="jcx_fScore" step="0.1" min="1" max="5" value="4.8"></div>
+            <div class="jcx_field"><label>封面图</label><select id="jcx_fCover"></select></div>
+            <div class="jcx_field"><label>标签（逗号分隔）</label><input type="text" id="jcx_fTags" placeholder="湖景,下午茶"></div>
+            <div class="jcx_field"><label>一句话简介</label><input type="text" id="jcx_fSummary"></div>
+            <div class="jcx_field"><label>详细介绍</label><textarea id="jcx_fDetail" rows="3"></textarea></div>
+            <div class="jcx_field"><label>设施（逗号分隔）</label><input type="text" id="jcx_fFacilities" placeholder="无线网络,健身房"></div>
+            <div class="jcx_modal_actions">
+                <button type="button" id="jcx_modalCancel">取消</button>
+                <button type="submit" class="jcx_primary">保存</button>
+            </div>
+        </form>
+    </div>
+
+    <div class="jcx_modal" id="jcx_userModal">
+        <form class="jcx_modal_card" id="jcx_userForm">
+            <h3>新增用户</h3>
+            <div class="jcx_field"><label>用户名</label><input type="text" id="jcx_uUsername" required placeholder="3-20 位字母、数字或下划线"></div>
+            <div class="jcx_field"><label>密码</label><input type="password" id="jcx_uPassword" required placeholder="至少 6 位"></div>
+            <div class="jcx_field"><label>姓名</label><input type="text" id="jcx_uRealName"></div>
+            <div class="jcx_field"><label>手机号</label><input type="tel" id="jcx_uPhone" maxlength="11"></div>
+            <div class="jcx_field"><label>邮箱</label><input type="email" id="jcx_uEmail"></div>
+            <div class="jcx_field"><label>角色</label><select id="jcx_uRole"><option value="user">普通用户</option><option value="admin">管理员</option></select></div>
+            <div class="jcx_field"><label>状态</label><select id="jcx_uStatus"><option value="1">正常</option><option value="0">禁用</option></select></div>
+            <div class="jcx_modal_actions">
+                <button type="button" id="jcx_userModalCancel">取消</button>
+                <button type="submit" class="jcx_primary">保存</button>
+            </div>
+        </form>
+    </div>
+
+    <div class="jcx_modal" id="jcx_bookingModal">
+        <form class="jcx_modal_card" id="jcx_bookingForm">
+            <h3>新增预订</h3>
+            <div class="jcx_field"><label>用户</label><select id="jcx_bUser" required></select></div>
+            <div class="jcx_field"><label>酒店</label><select id="jcx_bHotel" required></select></div>
+            <div class="jcx_field"><label>入住日期</label><input type="date" id="jcx_bCheckIn" required></div>
+            <div class="jcx_field"><label>离店日期</label><input type="date" id="jcx_bCheckOut" required></div>
+            <div class="jcx_field"><label>人数</label><input type="number" id="jcx_bGuests" min="1" value="1"></div>
+            <div class="jcx_field"><label>状态</label><select id="jcx_bStatus"><option value="confirmed">已确认</option><option value="pending">待确认</option><option value="cancelled">已取消</option></select></div>
+            <div class="jcx_modal_actions">
+                <button type="button" id="jcx_bookingModalCancel">取消</button>
+                <button type="submit" class="jcx_primary">保存</button>
+            </div>
+        </form>
+    </div>
+
+    <footer class="jcx_footer">
+        <p>© 2026 万豪旅享家 · 高级网页设计I 三级项目</p>
+        <p>课程学习复刻作品，非商业用途</p>
+    </footer>
+
+    <script src="./js/jcx_common.js"></script>
+    <script>
+        var jcx_captchaId = "";
+        var jcx_hotelPage = 1;
+        var jcx_userPage = 1;
+        var jcx_bookingPage = 1;
+
+        /**
+         * 加载后台登录验证码
+         */
+        function jcx_adminCaptcha() {
+            jcx_api("./api/captcha").then(function (jcx_data) {
+                jcx_captchaId = jcx_data.cid;
+                document.getElementById("jcx_adminCaptcha").innerHTML = jcx_data.svg;
+            });
+        }
+
+        /**
+         * 打开后台主界面
+         */
+        function jcx_showAdmin() {
+            document.getElementById("jcx_adminLogin").hidden = true;
+            document.getElementById("jcx_adminMain").hidden = false;
+            jcx_loadStats();
+            jcx_loadHotels();
+            jcx_loadUsers();
+            jcx_loadBookings();
+        }
+
+        document.getElementById("jcx_adminCaptcha").addEventListener("click", jcx_adminCaptcha);
+
+        document.getElementById("jcx_adminForm").addEventListener("submit", function (jcx_e) {
+            jcx_e.preventDefault();
+            jcx_api("./api/user/login", {
+                method: "POST",
+                body: {
+                    username: document.getElementById("jcx_adminUser").value.trim(),
+                    password: document.getElementById("jcx_adminPwd").value,
+                    captchaId: jcx_captchaId,
+                    captchaCode: document.getElementById("jcx_adminCode").value.trim()
+                }
+            }).then(function (jcx_data) {
+                if (jcx_data.user.role !== "admin") {
+                    throw new Error("该账号不是管理员");
+                }
+                jcx_setAuth(jcx_data.token, jcx_data.user);
+                jcx_toast("登录成功");
+                jcx_showAdmin();
+            }).catch(function (jcx_err) {
+                jcx_toast(jcx_err.message);
+                jcx_adminCaptcha();
+            });
+        });
+
+        document.querySelectorAll(".jcx_admin_tab").forEach(function (jcx_btn) {
+            jcx_btn.addEventListener("click", function () {
+                document.querySelectorAll(".jcx_admin_tab").forEach(function (jcx_b) {
+                    jcx_b.classList.remove("jcx_active");
+                });
+                document.querySelectorAll(".jcx_admin_panel").forEach(function (jcx_p) {
+                    jcx_p.classList.remove("jcx_active");
+                });
+                jcx_btn.classList.add("jcx_active");
+                document.getElementById("jcx_tab_" + jcx_btn.getAttribute("data-tab")).classList.add("jcx_active");
+            });
+        });
+
+        /**
+         * 绘制折线图（带入场动画）
+         * @param {HTMLCanvasElement} canvas - 画布
+         * @param {Array} points - 数据点
+         */
+        function jcx_drawTrend(canvas, points) {
+            var jcx_ctx = canvas.getContext("2d");
+            var jcx_w = canvas.clientWidth;
+            var jcx_h = 170;
+            var jcx_ratio = window.devicePixelRatio || 1;
+            canvas.width = jcx_w * jcx_ratio;
+            canvas.height = jcx_h * jcx_ratio;
+            jcx_ctx.scale(jcx_ratio, jcx_ratio);
+            var jcx_max = Math.max.apply(null, points.map(function (p) { return p.value; }).concat([1]));
+            var jcx_step = jcx_w / (points.length + 1);
+            var jcx_start = performance.now();
+
+            function jcx_frame(jcx_now) {
+                var jcx_t = Math.min(1, (jcx_now - jcx_start) / 700);
+                jcx_ctx.clearRect(0, 0, jcx_w, jcx_h);
+                jcx_ctx.strokeStyle = "#eee7da";
+                jcx_ctx.lineWidth = 1;
+                for (var jcx_i = 0; jcx_i <= 4; jcx_i += 1) {
+                    var jcx_y = 20 + jcx_i * 32;
+                    jcx_ctx.beginPath();
+                    jcx_ctx.moveTo(10, jcx_y);
+                    jcx_ctx.lineTo(jcx_w - 10, jcx_y);
+                    jcx_ctx.stroke();
+                }
+                jcx_ctx.beginPath();
+                points.forEach(function (jcx_p, jcx_i) {
+                    var jcx_x = jcx_step * (jcx_i + 1);
+                    var jcx_val = jcx_p.value * jcx_t;
+                    var jcx_py = jcx_h - 24 - (jcx_val / jcx_max) * 110;
+                    if (jcx_i === 0) {
+                        jcx_ctx.moveTo(jcx_x, jcx_py);
+                    } else {
+                        jcx_ctx.lineTo(jcx_x, jcx_py);
+                    }
+                });
+                jcx_ctx.strokeStyle = "#b9501f";
+                jcx_ctx.lineWidth = 2;
+                jcx_ctx.stroke();
+                points.forEach(function (jcx_p, jcx_i) {
+                    var jcx_x = jcx_step * (jcx_i + 1);
+                    var jcx_py = jcx_h - 24 - ((jcx_p.value * jcx_t) / jcx_max) * 110;
+                    jcx_ctx.beginPath();
+                    jcx_ctx.arc(jcx_x, jcx_py, 3, 0, Math.PI * 2);
+                    jcx_ctx.fillStyle = "#b9501f";
+                    jcx_ctx.fill();
+                    jcx_ctx.fillStyle = "#8a8479";
+                    jcx_ctx.font = "10px sans-serif";
+                    jcx_ctx.fillText(jcx_p.date, jcx_x - 14, jcx_h - 6);
+                });
+                if (jcx_t < 1) {
+                    requestAnimationFrame(jcx_frame);
+                }
+            }
+            requestAnimationFrame(jcx_frame);
+        }
+
+        /**
+         * 绘制分类柱状图（带入场动画）
+         * @param {HTMLCanvasElement} canvas - 画布
+         * @param {Array} rows - 分类数据
+         */
+        function jcx_drawBars(canvas, rows) {
+            var jcx_ctx = canvas.getContext("2d");
+            var jcx_w = canvas.clientWidth;
+            var jcx_h = 170;
+            var jcx_ratio = window.devicePixelRatio || 1;
+            canvas.width = jcx_w * jcx_ratio;
+            canvas.height = jcx_h * jcx_ratio;
+            jcx_ctx.scale(jcx_ratio, jcx_ratio);
+            var jcx_max = Math.max.apply(null, rows.map(function (r) { return r.value; }).concat([1]));
+            var jcx_slot = jcx_w / rows.length;
+            var jcx_start = performance.now();
+
+            function jcx_frame(jcx_now) {
+                var jcx_t = Math.min(1, (jcx_now - jcx_start) / 700);
+                jcx_ctx.clearRect(0, 0, jcx_w, jcx_h);
+                rows.forEach(function (jcx_row, jcx_i) {
+                    var jcx_barW = Math.min(38, jcx_slot * 0.5);
+                    var jcx_x = jcx_slot * jcx_i + (jcx_slot - jcx_barW) / 2;
+                    var jcx_barH = (jcx_row.value / jcx_max) * 110 * jcx_t;
+                    jcx_ctx.fillStyle = "#c1672f";
+                    jcx_ctx.fillRect(jcx_x, jcx_h - 30 - jcx_barH, jcx_barW, jcx_barH);
+                    jcx_ctx.fillStyle = "#6f6a61";
+                    jcx_ctx.font = "10px sans-serif";
+                    jcx_ctx.fillText(jcx_row.name, jcx_x - 4, jcx_h - 14);
+                    jcx_ctx.fillStyle = "#b9501f";
+                    jcx_ctx.fillText(String(jcx_row.value), jcx_x + 8, jcx_h - 36 - jcx_barH);
+                });
+                if (jcx_t < 1) {
+                    requestAnimationFrame(jcx_frame);
+                }
+            }
+            requestAnimationFrame(jcx_frame);
+        }
+
+        /**
+         * 加载仪表盘统计数据
+         */
+        function jcx_loadStats() {
+            jcx_api("./api/admin/stats").then(function (jcx_s) {
+                document.getElementById("jcx_kpis").innerHTML =
+                    '<div class="jcx_kpi"><span>酒店总数</span><b>' + jcx_s.hotels + '</b></div>' +
+                    '<div class="jcx_kpi"><span>注册用户</span><b>' + jcx_s.users + '</b></div>' +
+                    '<div class="jcx_kpi"><span>预订总数</span><b>' + jcx_s.bookings + '</b></div>' +
+                    '<div class="jcx_kpi"><span>累计金额</span><b>' + jcx_money(jcx_s.revenue) + '</b></div>';
+                jcx_drawTrend(document.getElementById("jcx_trendChart"), jcx_s.trend);
+                jcx_drawBars(document.getElementById("jcx_barChart"), jcx_s.byCategory);
+                document.getElementById("jcx_recentBody").innerHTML = jcx_s.recent.map(function (jcx_r) {
+                    return '<tr><td>' + jcx_r.id + '</td><td>' + jcx_escape(jcx_r.username) + '</td>' +
+                        '<td>' + jcx_escape(jcx_r.hotel_name) + '</td><td>' + jcx_r.check_in + '</td>' +
+                        '<td>' + jcx_money(jcx_r.amount) + '</td><td>' + jcx_r.status + '</td></tr>';
+                }).join("");
+            }).catch(function (jcx_err) {
+                jcx_toast(jcx_err.message);
+            });
+        }
+
+        /**
+         * 加载酒店列表（后台）
+         */
+        function jcx_loadHotels() {
+            var jcx_kw = document.getElementById("jcx_hotelKw").value.trim();
+            jcx_api("./api/admin/hotels?page=" + jcx_hotelPage + "&size=8&kw=" + encodeURIComponent(jcx_kw))
+                .then(function (jcx_data) {
+                    document.getElementById("jcx_hotelBody").innerHTML = jcx_data.list.map(function (jcx_h) {
+                        return '<tr><td>' + jcx_h.id + '</td><td>' + jcx_escape(jcx_h.name) + '</td>' +
+                            '<td>' + jcx_escape(jcx_h.city) + '</td><td>' + jcx_money(jcx_h.price) + '</td>' +
+                            '<td>' + jcx_h.score + '</td><td>' + (jcx_h.status ? "上架" : "下架") + '</td>' +
+                            '<td><button type="button" data-edit="' + jcx_h.id + '">编辑</button>' +
+                            '<button type="button" data-del="' + jcx_h.id + '">删除</button></td></tr>';
+                    }).join("");
+                    document.getElementById("jcx_hotelPager").innerHTML =
+                        '<button type="button" data-p="' + (jcx_hotelPage - 1) + '">上一页</button>' +
+                        '<span>' + jcx_data.page + ' / ' + jcx_data.pages + '</span>' +
+                        '<button type="button" data-p="' + (jcx_hotelPage + 1) + '">下一页</button>';
+                    document.querySelectorAll("#jcx_hotelBody [data-edit]").forEach(function (jcx_btn) {
+                        jcx_btn.addEventListener("click", function () {
+                            jcx_openHotelModal(jcx_btn.getAttribute("data-edit"));
+                        });
+                    });
+                    document.querySelectorAll("#jcx_hotelBody [data-del]").forEach(function (jcx_btn) {
+                        jcx_btn.addEventListener("click", function () {
+                            if (confirm("确定删除该酒店？相关收藏与预订也会被删除。")) {
+                                jcx_api("./api/admin/hotels?id=" + jcx_btn.getAttribute("data-del"), { method: "DELETE" })
+                                    .then(function () {
+                                        jcx_toast("已删除");
+                                        jcx_loadHotels();
+                                        jcx_loadStats();
+                                    }).catch(function (jcx_err) { jcx_toast(jcx_err.message); });
+                            }
+                        });
+                    });
+                }).catch(function (jcx_err) {
+                    jcx_toast(jcx_err.message);
+                });
+        }
+
+        /**
+         * 打开酒店新增/编辑弹窗
+         * @param {string} id - 酒店 id，空则新增
+         */
+        function jcx_openHotelModal(id) {
+            var jcx_modal = document.getElementById("jcx_hotelModal");
+            jcx_modal.classList.add("jcx_open");
+            document.getElementById("jcx_fId").value = id || "";
+            document.getElementById("jcx_modalTitle").textContent = id ? "编辑酒店" : "新增酒店";
+
+            jcx_api("./api/categories").then(function (jcx_rows) {
+                document.getElementById("jcx_fCategory").innerHTML = jcx_rows.map(function (jcx_c) {
+                    return '<option value="' + jcx_c.id + '">' + jcx_escape(jcx_c.name) + '</option>';
+                }).join("");
+            });
+            var jcx_covers = [1, 2, 3, 4, 5, 6, 7, 8, 9].map(function (jcx_i) {
+                return '<option value="images/hotel-' + jcx_i + '.jpg">images/hotel-' + jcx_i + '.jpg</option>';
+            }).join("");
+            document.getElementById("jcx_fCover").innerHTML = jcx_covers;
+
+            if (!id) {
+                document.getElementById("jcx_hotelForm").reset();
+                return;
+            }
+            jcx_api("./api/hotel?id=" + id).then(function (jcx_h) {
+                document.getElementById("jcx_fName").value = jcx_h.name;
+                document.getElementById("jcx_fCity").value = jcx_h.city;
+                document.getElementById("jcx_fCategory").value = jcx_h.category_id;
+                document.getElementById("jcx_fPrice").value = jcx_h.price;
+                document.getElementById("jcx_fScore").value = jcx_h.score;
+                document.getElementById("jcx_fCover").value = jcx_h.cover;
+                document.getElementById("jcx_fTags").value = jcx_h.tags || "";
+                document.getElementById("jcx_fSummary").value = jcx_h.summary || "";
+                document.getElementById("jcx_fDetail").value = jcx_h.detail || "";
+                document.getElementById("jcx_fFacilities").value = (jcx_h.facilities || []).join(",");
+            });
+        }
+
+        document.getElementById("jcx_hotelAdd").addEventListener("click", function () { jcx_openHotelModal(""); });
+        document.getElementById("jcx_modalCancel").addEventListener("click", function () {
+            document.getElementById("jcx_hotelModal").classList.remove("jcx_open");
+        });
+        document.getElementById("jcx_hotelSearch").addEventListener("click", function () {
+            jcx_hotelPage = 1;
+            jcx_loadHotels();
+        });
+        document.getElementById("jcx_hotelPager").addEventListener("click", function (jcx_e) {
+            if (jcx_e.target.tagName === "BUTTON" && !jcx_e.target.disabled) {
+                jcx_hotelPage = Math.max(1, Number(jcx_e.target.getAttribute("data-p")));
+                jcx_loadHotels();
+            }
+        });
+        document.getElementById("jcx_hotelForm").addEventListener("submit", function (jcx_e) {
+            jcx_e.preventDefault();
+            var jcx_id = document.getElementById("jcx_fId").value;
+            var jcx_body = {
+                id: jcx_id,
+                name: document.getElementById("jcx_fName").value.trim(),
+                city: document.getElementById("jcx_fCity").value.trim(),
+                categoryId: Number(document.getElementById("jcx_fCategory").value),
+                price: Number(document.getElementById("jcx_fPrice").value),
+                score: Number(document.getElementById("jcx_fScore").value),
+                cover: document.getElementById("jcx_fCover").value,
+                tags: document.getElementById("jcx_fTags").value.trim(),
+                summary: document.getElementById("jcx_fSummary").value.trim(),
+                detail: document.getElementById("jcx_fDetail").value.trim(),
+                facilities: document.getElementById("jcx_fFacilities").value.trim(),
+                status: 1
+            };
+            jcx_api("./api/admin/hotels", { method: jcx_id ? "PUT" : "POST", body: jcx_body })
+                .then(function () {
+                    document.getElementById("jcx_hotelModal").classList.remove("jcx_open");
+                    jcx_toast("保存成功");
+                    jcx_loadHotels();
+                    jcx_loadStats();
+                }).catch(function (jcx_err) { jcx_toast(jcx_err.message); });
+        });
+
+        /**
+         * 加载后台用户列表
+         */
+        function jcx_loadUsers() {
+            var jcx_kw = document.getElementById("jcx_userKw").value.trim();
+            jcx_api("./api/admin/users?page=" + jcx_userPage + "&size=8&kw=" + encodeURIComponent(jcx_kw))
+                .then(function (jcx_data) {
+                    document.getElementById("jcx_userBody").innerHTML = jcx_data.list.map(function (jcx_u) {
+                        return '<tr><td>' + jcx_u.id + '</td><td>' + jcx_escape(jcx_u.username) + '</td>' +
+                            '<td>' + jcx_escape(jcx_u.real_name) + '</td><td>' + jcx_escape(jcx_u.phone) + '</td>' +
+                            '<td>' + jcx_u.role + '</td><td>' + (jcx_u.status ? "正常" : "禁用") + '</td>' +
+                            '<td><button type="button" data-toggle="' + jcx_u.id + '" data-status="' + (jcx_u.status ? 0 : 1) + '">' +
+                            (jcx_u.status ? "禁用" : "启用") + '</button>' +
+                            (jcx_u.role === "admin" ? "" : '<button type="button" data-udel="' + jcx_u.id + '">删除</button>') +
+                            '</td></tr>';
+                    }).join("");
+                    document.getElementById("jcx_userPager").innerHTML =
+                        '<button type="button" data-p="' + (jcx_userPage - 1) + '">上一页</button>' +
+                        '<span>' + jcx_data.page + ' / ' + jcx_data.pages + '</span>' +
+                        '<button type="button" data-p="' + (jcx_userPage + 1) + '">下一页</button>';
+                    document.querySelectorAll("#jcx_userBody [data-toggle]").forEach(function (jcx_btn) {
+                        jcx_btn.addEventListener("click", function () {
+                            jcx_api("./api/admin/users", {
+                                method: "PUT",
+                                body: { id: jcx_btn.getAttribute("data-toggle"), status: Number(jcx_btn.getAttribute("data-status")) }
+                            }).then(function () { jcx_toast("已更新"); jcx_loadUsers(); })
+                                .catch(function (jcx_err) { jcx_toast(jcx_err.message); });
+                        });
+                    });
+                    document.querySelectorAll("#jcx_userBody [data-udel]").forEach(function (jcx_btn) {
+                        jcx_btn.addEventListener("click", function () {
+                            if (confirm("确定删除该用户？")) {
+                                jcx_api("./api/admin/users?id=" + jcx_btn.getAttribute("data-udel"), { method: "DELETE" })
+                                    .then(function () { jcx_toast("已删除"); jcx_loadUsers(); jcx_loadStats(); })
+                                    .catch(function (jcx_err) { jcx_toast(jcx_err.message); });
+                            }
+                        });
+                    });
+                }).catch(function (jcx_err) { jcx_toast(jcx_err.message); });
+        }
+
+        document.getElementById("jcx_userSearch").addEventListener("click", function () {
+            jcx_userPage = 1;
+            jcx_loadUsers();
+        });
+        document.getElementById("jcx_userPager").addEventListener("click", function (jcx_e) {
+            if (jcx_e.target.tagName === "BUTTON") {
+                jcx_userPage = Math.max(1, Number(jcx_e.target.getAttribute("data-p")));
+                jcx_loadUsers();
+            }
+        });
+
+        /**
+         * 加载后台预订列表
+         */
+        function jcx_loadBookings() {
+            var jcx_kw = document.getElementById("jcx_bookingKw").value.trim();
+            var jcx_status = document.getElementById("jcx_bookingStatus").value;
+            jcx_api("./api/admin/bookings?page=" + jcx_bookingPage + "&size=8&kw=" +
+                encodeURIComponent(jcx_kw) + "&status=" + jcx_status)
+                .then(function (jcx_data) {
+                    document.getElementById("jcx_bookingBody").innerHTML = jcx_data.list.map(function (jcx_b) {
+                        return '<tr><td>' + jcx_b.id + '</td><td>' + jcx_escape(jcx_b.username) + '</td>' +
+                            '<td>' + jcx_escape(jcx_b.hotel_name) + '</td>' +
+                            '<td>' + jcx_b.check_in + ' ~ ' + jcx_b.check_out + '</td>' +
+                            '<td>' + jcx_money(jcx_b.amount) + '</td><td>' + jcx_b.status + '</td>' +
+                            '<td><button type="button" data-bstatus="' + jcx_b.id + '">改状态</button>' +
+                            '<button type="button" data-bdel="' + jcx_b.id + '">删除</button></td></tr>';
+                    }).join("");
+                    document.getElementById("jcx_bookingPager").innerHTML =
+                        '<button type="button" data-p="' + (jcx_bookingPage - 1) + '">上一页</button>' +
+                        '<span>' + jcx_data.page + ' / ' + jcx_data.pages + '</span>' +
+                        '<button type="button" data-p="' + (jcx_bookingPage + 1) + '">下一页</button>';
+                    document.querySelectorAll("#jcx_bookingBody [data-bstatus]").forEach(function (jcx_btn) {
+                        jcx_btn.addEventListener("click", function () {
+                            var jcx_next = prompt("输入新状态：confirmed / pending / cancelled", "confirmed");
+                            if (!jcx_next) {
+                                return;
+                            }
+                            jcx_api("./api/admin/bookings", {
+                                method: "PUT",
+                                body: { id: jcx_btn.getAttribute("data-bstatus"), status: jcx_next }
+                            }).then(function () { jcx_toast("已更新"); jcx_loadBookings(); jcx_loadStats(); })
+                                .catch(function (jcx_err) { jcx_toast(jcx_err.message); });
+                        });
+                    });
+                    document.querySelectorAll("#jcx_bookingBody [data-bdel]").forEach(function (jcx_btn) {
+                        jcx_btn.addEventListener("click", function () {
+                            if (confirm("确定删除该预订？")) {
+                                jcx_api("./api/admin/bookings?id=" + jcx_btn.getAttribute("data-bdel"), { method: "DELETE" })
+                                    .then(function () { jcx_toast("已删除"); jcx_loadBookings(); jcx_loadStats(); })
+                                    .catch(function (jcx_err) { jcx_toast(jcx_err.message); });
+                            }
+                        });
+                    });
+                }).catch(function (jcx_err) { jcx_toast(jcx_err.message); });
+        }
+
+        document.getElementById("jcx_bookingSearch").addEventListener("click", function () {
+            jcx_bookingPage = 1;
+            jcx_loadBookings();
+        });
+        document.getElementById("jcx_bookingPager").addEventListener("click", function (jcx_e) {
+            if (jcx_e.target.tagName === "BUTTON") {
+                jcx_bookingPage = Math.max(1, Number(jcx_e.target.getAttribute("data-p")));
+                jcx_loadBookings();
+            }
+        });
+
+        /**
+         * 打开后台新增用户弹窗
+         */
+        function jcx_openUserModal() {
+            document.getElementById("jcx_userForm").reset();
+            document.getElementById("jcx_userModal").classList.add("jcx_open");
+        }
+
+        /**
+         * 打开后台新增预订弹窗，并加载用户与酒店选项
+         */
+        function jcx_openBookingModal() {
+            document.getElementById("jcx_bookingForm").reset();
+            document.getElementById("jcx_bookingModal").classList.add("jcx_open");
+            jcx_api("./api/admin/users?page=1&size=50").then(function (jcx_data) {
+                document.getElementById("jcx_bUser").innerHTML = jcx_data.list.map(function (jcx_u) {
+                    return '<option value="' + jcx_u.id + '">' + jcx_escape(jcx_u.username) +
+                        '（' + jcx_escape(jcx_u.real_name || "未填写") + '）</option>';
+                }).join("");
+            }).catch(function (jcx_err) { jcx_toast(jcx_err.message); });
+            jcx_api("./api/admin/hotels?page=1&size=50").then(function (jcx_data) {
+                document.getElementById("jcx_bHotel").innerHTML = jcx_data.list.map(function (jcx_h) {
+                    return '<option value="' + jcx_h.id + '">' + jcx_escape(jcx_h.name) +
+                        ' · ' + jcx_money(jcx_h.price) + '</option>';
+                }).join("");
+            }).catch(function (jcx_err) { jcx_toast(jcx_err.message); });
+        }
+
+        document.getElementById("jcx_userAdd").addEventListener("click", jcx_openUserModal);
+        document.getElementById("jcx_userModalCancel").addEventListener("click", function () {
+            document.getElementById("jcx_userModal").classList.remove("jcx_open");
+        });
+        document.getElementById("jcx_userForm").addEventListener("submit", function (jcx_e) {
+            jcx_e.preventDefault();
+            jcx_api("./api/admin/users", {
+                method: "POST",
+                body: {
+                    username: document.getElementById("jcx_uUsername").value.trim(),
+                    password: document.getElementById("jcx_uPassword").value,
+                    realName: document.getElementById("jcx_uRealName").value.trim(),
+                    phone: document.getElementById("jcx_uPhone").value.trim(),
+                    email: document.getElementById("jcx_uEmail").value.trim(),
+                    role: document.getElementById("jcx_uRole").value,
+                    status: Number(document.getElementById("jcx_uStatus").value)
+                }
+            }).then(function () {
+                document.getElementById("jcx_userModal").classList.remove("jcx_open");
+                jcx_toast("已新增用户");
+                jcx_loadUsers();
+                jcx_loadStats();
+            }).catch(function (jcx_err) { jcx_toast(jcx_err.message); });
+        });
+
+        document.getElementById("jcx_bookingAdd").addEventListener("click", jcx_openBookingModal);
+        document.getElementById("jcx_bookingModalCancel").addEventListener("click", function () {
+            document.getElementById("jcx_bookingModal").classList.remove("jcx_open");
+        });
+        document.getElementById("jcx_bookingForm").addEventListener("submit", function (jcx_e) {
+            jcx_e.preventDefault();
+            jcx_api("./api/admin/bookings", {
+                method: "POST",
+                body: {
+                    userId: Number(document.getElementById("jcx_bUser").value),
+                    hotelId: Number(document.getElementById("jcx_bHotel").value),
+                    checkIn: document.getElementById("jcx_bCheckIn").value,
+                    checkOut: document.getElementById("jcx_bCheckOut").value,
+                    guests: Number(document.getElementById("jcx_bGuests").value),
+                    status: document.getElementById("jcx_bStatus").value
+                }
+            }).then(function () {
+                document.getElementById("jcx_bookingModal").classList.remove("jcx_open");
+                jcx_toast("已新增预订");
+                jcx_loadBookings();
+                jcx_loadStats();
+            }).catch(function (jcx_err) { jcx_toast(jcx_err.message); });
+        });
+
+        if (jcx_getToken() && (jcx_getUser() || {}).role === "admin") {
+            jcx_showAdmin();
+        } else {
+            jcx_adminCaptcha();
+        }
+    </script>
+</body>
+</html>

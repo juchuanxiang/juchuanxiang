@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<!--
+作者: 鞠传祥    学号: 24002120603
+创建时间: 2026-12-03 21:34
+使用模型: DeepSeek-V4.1-Flash
+功能: 注册页，前端表单校验 + 后端唯一性校验，注册成功自动登录并跳转个人中心。
+-->
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>注册 · 万豪旅享家</title>
+    <link rel="stylesheet" href="./css/juchuanxiang.css">
+</head>
+<body class="jcx_auth_page">
+    <a id="jcx_homeLink" class="jcx_home_link" href="../the-best-ever/index.html">← 返回首页</a>
+
+    <header class="jcx_auth_head">
+        <a class="jcx_auth_logo" href="./index.html">MARRIOTT BONVOY<span>万豪旅享家</span></a>
+        <a class="jcx_auth_back" href="./index.html">返回首页</a>
+    </header>
+
+    <main class="jcx_auth">
+        <h1>加入万豪旅享家</h1>
+        <p class="jcx_auth_sub">免费注册，立享会员专享房价</p>
+
+        <form class="jcx_auth_card" id="jcx_regForm" novalidate>
+            <div class="jcx_field">
+                <label for="jcx_regUsername">用户名</label>
+                <input type="text" id="jcx_regUsername" placeholder="3-20 位字母、数字或下划线">
+            </div>
+            <div class="jcx_field">
+                <label for="jcx_regName">姓名</label>
+                <input type="text" id="jcx_regName" placeholder="请输入姓名">
+            </div>
+            <div class="jcx_field">
+                <label for="jcx_regPhone">手机号</label>
+                <input type="tel" id="jcx_regPhone" maxlength="11" placeholder="11 位手机号">
+            </div>
+            <div class="jcx_field">
+                <label for="jcx_regPwd">密码</label>
+                <input type="password" id="jcx_regPwd" placeholder="至少 6 位">
+            </div>
+            <div class="jcx_field">
+                <label for="jcx_regConfirm">确认密码</label>
+                <input type="password" id="jcx_regConfirm" placeholder="请再次输入密码">
+            </div>
+            <button type="submit" class="jcx_form_btn" id="jcx_regBtn">注 册</button>
+            <p class="jcx_form_tip">注册即表示同意会员条款，密码将加密存储。</p>
+            <p class="jcx_form_tip">已有账号？<a href="./login.html">去登录 →</a></p>
+        </form>
+    </main>
+
+    <footer class="jcx_footer">
+        <p>© 2026 万豪旅享家 · 高级网页设计I 三级项目</p>
+        <p>课程学习复刻作品，非商业用途</p>
+    </footer>
+
+    <script src="./js/jcx_common.js"></script>
+    <script>
+        document.getElementById("jcx_regForm").addEventListener("submit", function (jcx_e) {
+            jcx_e.preventDefault();
+            var jcx_username = document.getElementById("jcx_regUsername").value.trim();
+            var jcx_pwd = document.getElementById("jcx_regPwd").value;
+            var jcx_confirm = document.getElementById("jcx_regConfirm").value;
+            var jcx_phone = document.getElementById("jcx_regPhone").value.trim();
+
+            if (!/^[A-Za-z0-9_]{3,20}$/.test(jcx_username)) {
+                jcx_toast("用户名需为 3-20 位字母、数字或下划线");
+                return;
+            }
+            if (jcx_pwd.length < 6) {
+                jcx_toast("密码至少 6 位");
+                return;
+            }
+            if (jcx_pwd !== jcx_confirm) {
+                jcx_toast("两次输入的密码不一致");
+                return;
+            }
+            if (jcx_phone && !/^1\d{10}$/.test(jcx_phone)) {
+                jcx_toast("手机号格式不正确");
+                return;
+            }
+
+            var jcx_btn = document.getElementById("jcx_regBtn");
+            jcx_btn.disabled = true;
+            jcx_api("./api/user/register", {
+                method: "POST",
+                body: {
+                    username: jcx_username,
+                    password: jcx_pwd,
+                    confirm: jcx_confirm,
+                    phone: jcx_phone,
+                    realName: document.getElementById("jcx_regName").value.trim()
+                }
+            }).then(function (jcx_data) {
+                jcx_setAuth(jcx_data.token, { username: jcx_data.username });
+                jcx_toast("注册成功，正在进入个人中心");
+                setTimeout(function () { location.href = "./profile.html"; }, 700);
+            }).catch(function (jcx_err) {
+                jcx_toast(jcx_err.message);
+            }).then(function () {
+                jcx_btn.disabled = false;
+            });
+        });
+    </script>
+</body>
+</html>

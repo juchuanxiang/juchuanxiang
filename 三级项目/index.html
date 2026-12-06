@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<!--
+作者: 鞠传祥    学号: 24002120603
+创建时间: 2026-12-03 22:12
+使用模型: DeepSeek-V4.1-Flash
+功能: 首页复刻，万豪旅享家会员视觉、滴滴联名礼遇卡、热门酒店推荐（接口数据）与积分兑换切换。
+-->
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>万豪旅享家 · 会员</title>
+    <link rel="stylesheet" href="./css/juchuanxiang.css">
+</head>
+<body>
+    <a id="jcx_homeLink" class="jcx_home_link" href="../the-best-ever/index.html">← 返回首页</a>
+
+    <div class="jcx_app">
+        <header class="jcx_hero">
+            <div class="jcx_topbar">
+                <div class="jcx_logo">
+                    <span class="jcx_logo_en">MARRIOTT BONVOY</span>
+                    <span class="jcx_logo_cn">万豪旅享家</span>
+                </div>
+                <div class="jcx_top_actions">
+                    <a class="jcx_dots_btn" href="./list.html" aria-label="全部酒店">
+                        <span></span><span></span><span></span>
+                    </a>
+                    <a class="jcx_round_btn" href="./profile.html" aria-label="个人中心">◎</a>
+                </div>
+            </div>
+
+            <div class="jcx_hero_inner">
+                <div class="jcx_member_card">
+                    <h1>成为万豪旅享家会员</h1>
+                    <p>畅想折扣房价 畅玩优惠活动</p>
+                    <div class="jcx_hero_btns">
+                        <a class="jcx_btn jcx_btn--dark" href="./register.html">立即注册</a>
+                        <a class="jcx_btn jcx_btn--ghost" href="./login.html">登录/激活并绑定</a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="jcx_hero_strip">
+                <span>更多礼遇，待您发掘</span>
+                <a href="./account.html">查看会员权益 <span aria-hidden="true">→</span></a>
+            </div>
+        </header>
+
+        <div class="jcx_search_input" style="margin-top:16px;">
+            <input type="search" id="jcx_homeSearch" placeholder="搜索城市、酒店名，如：杭州 / 温泉" aria-label="搜索酒店">
+            <button type="button" id="jcx_homeSearchBtn">搜索</button>
+        </div>
+
+        <section class="jcx_section">
+            <div class="jcx_section_head">
+                <h2>领取滴滴会员礼遇卡</h2>
+                <span aria-hidden="true">&gt;&gt;</span>
+            </div>
+            <p class="jcx_section_sub">绑定万豪旅享家®×滴滴联合会员 享更多出行福利</p>
+
+            <div class="jcx_didi_banner">
+                <img src="./images/banner-didi.jpg" alt="滴滴会员礼遇卡">
+                <p class="jcx_didi_quote">“ 每一次出发都值得被记录<br>走过的路都是人生礼物 ”</p>
+                <span class="jcx_didi_badge">程有新意</span>
+                <div class="jcx_didi_bottom">
+                    <span class="jcx_didi_logos">MARRIOTT BONVOY · 滴滴</span>
+                    <span class="jcx_didi_slogan">授你3个好地方</span>
+                </div>
+            </div>
+        </section>
+
+        <section class="jcx_section">
+            <div class="jcx_section_head">
+                <h2>热门酒店推荐</h2>
+                <span aria-hidden="true">精选</span>
+            </div>
+            <p class="jcx_section_sub">按评分实时推荐，数据来自酒店数据库</p>
+            <div class="jcx_list" id="jcx_homeHotels" style="padding:0;">
+                <p class="jcx_empty_list">正在加载推荐…</p>
+            </div>
+            <a href="./list.html" style="display:block;margin-top:12px;text-align:center;font-size:12px;color:#b9501f;text-decoration:none;">
+                查看全部 12 家酒店 →
+            </a>
+        </section>
+
+        <section class="jcx_section" id="jcx_points">
+            <div class="jcx_tabs">
+                <button type="button" class="jcx_tab jcx_active" data-panel="jcx_panel_exchange">兑换积分</button>
+                <button type="button" class="jcx_tab" data-panel="jcx_panel_earn">赚取积分</button>
+            </div>
+
+            <div class="jcx_panel jcx_active" id="jcx_panel_exchange">
+                <h3>兑换积分</h3>
+                <p>兑换住宿、抽奖、体验及更多精彩礼遇</p>
+                <div class="jcx_photo_row">
+                    <img src="./images/hotel-1.jpg" alt="积分兑换住宿">
+                    <img src="./images/hotel-3.jpg" alt="积分兑换体验">
+                </div>
+            </div>
+
+            <div class="jcx_panel" id="jcx_panel_earn">
+                <h3>赚取积分</h3>
+                <p>入住、餐饮与联名消费均可累积积分</p>
+                <div class="jcx_photo_row">
+                    <img src="./images/hotel-2.jpg" alt="入住赚取积分">
+                    <img src="./images/hotel-6.jpg" alt="餐饮赚取积分">
+                </div>
+            </div>
+        </section>
+
+        <nav class="jcx_tabbar" aria-label="底部导航">
+            <a href="./list.html">
+                <svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg>
+                预订
+            </a>
+            <a href="./explore.html">
+                <svg viewBox="0 0 24 24"><path d="M4 8h16l-1 12H5L4 8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>
+                灵感
+            </a>
+            <a href="./trips.html">
+                <svg viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5h6v2"/></svg>
+                行程
+            </a>
+            <a href="./account.html" class="jcx_active">
+                <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.6"/><path d="M4.5 20c1.2-3.6 4-5.4 7.5-5.4S18.3 16.4 19.5 20"/></svg>
+                会员
+            </a>
+        </nav>
+    </div>
+
+    <footer class="jcx_footer">
+        <p>© 2026 万豪旅享家 · 高级网页设计I 三级项目</p>
+        <p>课程学习复刻作品，非商业用途</p>
+    </footer>
+
+    <script src="./js/jcx_common.js"></script>
+    <script src="./js/jcx_triple.js"></script>
+    <script>
+        /**
+         * 加载首页热门酒店
+         */
+        function jcx_loadHotels() {
+            jcx_api("./api/hotels?page=1&size=3&sort=score").then(function (jcx_data) {
+                var jcx_box = document.getElementById("jcx_homeHotels");
+                jcx_box.innerHTML = jcx_data.list.map(function (jcx_h) {
+                    return '<a class="jcx_hotel_card" href="./detail.html?id=' + jcx_h.id + '">' +
+                        '<img src="./' + jcx_escape(jcx_h.cover) + '" alt="' + jcx_escape(jcx_h.name) + '">' +
+                        '<div class="jcx_hotel_info"><h3>' + jcx_escape(jcx_h.name) + '</h3>' +
+                        '<span class="jcx_hotel_meta">' + jcx_escape(jcx_h.city) + ' · ' + jcx_h.score + ' 分</span>' +
+                        '<div class="jcx_hotel_tags"><i>' + jcx_escape((jcx_h.tags || "").split(",")[0] || "推荐") + '</i></div>' +
+                        '<div class="jcx_hotel_price">' + jcx_money(jcx_h.price) + '<span>起 / 晚</span></div>' +
+                        '</div></a>';
+                }).join("");
+            }).catch(function (jcx_err) {
+                document.getElementById("jcx_homeHotels").innerHTML =
+                    '<p class="jcx_empty_list">推荐加载失败：' + jcx_escape(jcx_err.message) + '</p>';
+            });
+        }
+
+        document.getElementById("jcx_homeSearchBtn").addEventListener("click", function () {
+            var jcx_kw = document.getElementById("jcx_homeSearch").value.trim();
+            location.href = "./list.html" + (jcx_kw ? "?kw=" + encodeURIComponent(jcx_kw) : "");
+        });
+        document.getElementById("jcx_homeSearch").addEventListener("keydown", function (jcx_e) {
+            if (jcx_e.key === "Enter") {
+                document.getElementById("jcx_homeSearchBtn").click();
+            }
+        });
+
+        jcx_loadHotels();
+    </script>
+</body>
+</html>

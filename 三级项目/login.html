@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<!--
+作者: 鞠传祥    学号: 24002120603
+创建时间: 2026-12-03 21:30
+使用模型: DeepSeek-V4.1-Flash
+功能: 登录页，用户名密码 + 图形验证码校验，登录成功写入 token 并跳回来源页。
+-->
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>登录 · 万豪旅享家</title>
+    <link rel="stylesheet" href="./css/juchuanxiang.css">
+</head>
+<body class="jcx_auth_page">
+    <a id="jcx_homeLink" class="jcx_home_link" href="../the-best-ever/index.html">← 返回首页</a>
+
+    <header class="jcx_auth_head">
+        <a class="jcx_auth_logo" href="./index.html">MARRIOTT BONVOY<span>万豪旅享家</span></a>
+        <a class="jcx_auth_back" href="./index.html">返回首页</a>
+    </header>
+
+    <main class="jcx_auth">
+        <h1>欢迎回来</h1>
+        <p class="jcx_auth_sub">登录万豪旅享家，继续您的旅程</p>
+
+        <form class="jcx_auth_card" id="jcx_loginForm" novalidate>
+            <div class="jcx_field">
+                <label for="jcx_username">用户名</label>
+                <input type="text" id="jcx_username" autocomplete="username" placeholder="请输入用户名">
+            </div>
+            <div class="jcx_field">
+                <label for="jcx_password">密码</label>
+                <input type="password" id="jcx_password" autocomplete="current-password" placeholder="请输入密码">
+            </div>
+            <div class="jcx_field">
+                <label for="jcx_captcha">图形验证码</label>
+                <div class="jcx_captcha_row">
+                    <input type="text" id="jcx_captcha" maxlength="4" placeholder="4 位字符">
+                    <div id="jcx_captchaBox" title="点击刷新验证码">加载中…</div>
+                </div>
+            </div>
+            <button type="submit" class="jcx_form_btn" id="jcx_loginBtn">登 录</button>
+            <p class="jcx_form_tip">演示账号：demo / 123456　　管理员：admin / admin123</p>
+            <p class="jcx_form_tip">还没有账号？<a href="./register.html">立即注册 →</a></p>
+        </form>
+
+        <p class="jcx_auth_other"><a href="./index.html">先逛逛，稍后登录</a></p>
+    </main>
+
+    <footer class="jcx_footer">
+        <p>© 2026 万豪旅享家 · 高级网页设计I 三级项目</p>
+        <p>课程学习复刻作品，非商业用途</p>
+    </footer>
+
+    <script src="./js/jcx_common.js"></script>
+    <script>
+        var jcx_captchaId = "";
+
+        /**
+         * 拉取并渲染图形验证码
+         */
+        function jcx_loadCaptcha() {
+            var jcx_box = document.getElementById("jcx_captchaBox");
+            jcx_box.textContent = "加载中…";
+            jcx_api("./api/captcha").then(function (jcx_data) {
+                jcx_captchaId = jcx_data.cid;
+                jcx_box.innerHTML = jcx_data.svg;
+            }).catch(function () {
+                jcx_box.textContent = "验证码加载失败";
+            });
+        }
+
+        document.getElementById("jcx_captchaBox").addEventListener("click", jcx_loadCaptcha);
+
+        document.getElementById("jcx_loginForm").addEventListener("submit", function (jcx_e) {
+            jcx_e.preventDefault();
+            var jcx_user = document.getElementById("jcx_username").value.trim();
+            var jcx_pwd = document.getElementById("jcx_password").value;
+            var jcx_code = document.getElementById("jcx_captcha").value.trim();
+            if (!jcx_user || !jcx_pwd) {
+                jcx_toast("请输入用户名和密码");
+                return;
+            }
+            if (jcx_code.length !== 4) {
+                jcx_toast("请输入 4 位验证码");
+                return;
+            }
+            var jcx_btn = document.getElementById("jcx_loginBtn");
+            jcx_btn.disabled = true;
+            jcx_api("./api/user/login", {
+                method: "POST",
+                body: { username: jcx_user, password: jcx_pwd, captchaId: jcx_captchaId, captchaCode: jcx_code }
+            }).then(function (jcx_data) {
+                jcx_setAuth(jcx_data.token, jcx_data.user);
+                jcx_toast("登录成功");
+                var jcx_back = new URLSearchParams(location.search).get("back");
+                setTimeout(function () {
+                    location.href = jcx_back ? "./" + jcx_back : "./index.html";
+                }, 500);
+            }).catch(function (jcx_err) {
+                jcx_toast(jcx_err.message);
+                jcx_loadCaptcha();
+                document.getElementById("jcx_captcha").value = "";
+            }).then(function () {
+                jcx_btn.disabled = false;
+            });
+        });
+
+        jcx_loadCaptcha();
+    </script>
+</body>
+</html>

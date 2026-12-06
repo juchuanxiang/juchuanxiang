@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<!--
+作者: 鞠传祥    学号: 24002120603
+创建时间: 2026-12-03 21:48
+使用模型: DeepSeek-V4.1-Flash
+功能: 酒店详情页，展示图集、设施、介绍与同类推荐，支持收藏和按日期创建预订。
+-->
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>酒店详情 · 万豪旅享家</title>
+    <link rel="stylesheet" href="./css/juchuanxiang.css">
+</head>
+<body>
+    <a id="jcx_homeLink" class="jcx_home_link" href="../the-best-ever/index.html">← 返回首页</a>
+
+    <div class="jcx_app jcx_light">
+        <div id="jcx_detail">
+            <p class="jcx_empty_list">正在加载酒店详情…</p>
+        </div>
+
+        <nav class="jcx_tabbar" aria-label="底部导航">
+            <a href="./index.html">
+                <svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9H4v-9z"/></svg>
+                首页
+            </a>
+            <a href="./list.html" class="jcx_active">
+                <svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg>
+                预订
+            </a>
+            <a href="./trips.html">
+                <svg viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5h6v2"/></svg>
+                行程
+            </a>
+            <a href="./account.html">
+                <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.6"/><path d="M4.5 20c1.2-3.6 4-5.4 7.5-5.4S18.3 16.4 19.5 20"/></svg>
+                会员
+            </a>
+        </nav>
+    </div>
+
+    <footer class="jcx_footer">
+        <p>© 2026 万豪旅享家 · 高级网页设计I 三级项目</p>
+        <p>课程学习复刻作品，非商业用途</p>
+    </footer>
+
+    <script src="./js/jcx_common.js"></script>
+    <script>
+        var jcx_hotelId = new URLSearchParams(location.search).get("id") || "1";
+        var jcx_favorited = false;
+
+        /**
+         * 日期格式化为 YYYY-MM-DD
+         * @param {Date} date - 日期对象
+         * @returns {string}
+         */
+        function jcx_dateStr(date) {
+            return date.toISOString().slice(0, 10);
+        }
+
+        /**
+         * 渲染酒店详情
+         * @param {object} h - 酒店数据
+         */
+        function jcx_renderDetail(h) {
+            var jcx_tags = (h.tags || []).map(function (t) { return "<i>" + jcx_escape(t) + "</i>"; }).join("");
+            var jcx_fac = (h.facilities || []).map(function (f) { return "<span>" + jcx_escape(f) + "</span>"; }).join("");
+            var jcx_thumbs = (h.gallery || []).map(function (g, i) {
+                return '<img src="./' + jcx_escape(g) + '" data-src="./' + jcx_escape(g) + '" class="' +
+                    (i === 0 ? "jcx_active" : "") + '" alt="酒店图集">';
+            }).join("");
+            var jcx_related = (h.related || []).map(function (r) {
+                return '<a href="./detail.html?id=' + r.id + '"><img src="./' + jcx_escape(r.cover) +
+                    '" alt="' + jcx_escape(r.name) + '"><strong>' + jcx_escape(r.name) + '</strong>' +
+                    '<span class="jcx_hotel_meta">' + jcx_money(r.price) + ' 起</span></a>';
+            }).join("");
+
+            document.getElementById("jcx_detail").innerHTML =
+                '<div class="jcx_detail_cover">' +
+                '<img id="jcx_cover" src="./' + jcx_escape(h.cover) + '" alt="' + jcx_escape(h.name) + '">' +
+                '<button type="button" class="jcx_detail_back" id="jcx_back">‹</button>' +
+                '<button type="button" class="jcx_fav_btn" id="jcx_favBtn" aria-label="收藏">♡</button>' +
+                '</div>' +
+                '<div class="jcx_gallery_thumbs" id="jcx_thumbs">' + jcx_thumbs + '</div>' +
+                '<div class="jcx_detail_body">' +
+                '<h1>' + jcx_escape(h.name) + '</h1>' +
+                '<p class="jcx_detail_score"><b>' + h.score + '</b>' + jcx_escape(h.city) + ' · ' +
+                jcx_escape(h.category_name || "") + ' · ' + jcx_escape(h.address) + '</p>' +
+                '<p class="jcx_detail_price">' + jcx_money(h.price) + ' <span>/ 晚起</span></p>' +
+                '<div class="jcx_hotel_tags">' + jcx_tags + '</div>' +
+                '<div class="jcx_block"><h2>酒店介绍</h2><p>' + jcx_escape(h.detail) + '</p></div>' +
+                '<div class="jcx_block"><h2>设施服务</h2><div class="jcx_facilities">' + jcx_fac + '</div></div>' +
+                '<div class="jcx_booking_box">' +
+                '<h2>预订房间</h2>' +
+                '<div class="jcx_booking_fields">' +
+                '<div><label for="jcx_checkIn">入住日期</label><input type="date" id="jcx_checkIn"></div>' +
+                '<div><label for="jcx_checkOut">离店日期</label><input type="date" id="jcx_checkOut"></div>' +
+                '<div><label for="jcx_guests">入住人数</label><select id="jcx_guests">' +
+                '<option value="1">1 位</option><option value="2" selected>2 位</option><option value="3">3 位</option></select></div>' +
+                '<div><label>预计总价</label><input type="text" id="jcx_amount" readonly></div>' +
+                '</div>' +
+                '<button type="button" class="jcx_booking_submit" id="jcx_bookBtn">立即预订</button>' +
+                '</div>' +
+                '<div class="jcx_block"><h2>同类推荐</h2><div class="jcx_related">' + jcx_related + '</div></div>' +
+                '</div>';
+
+            var jcx_in = document.getElementById("jcx_checkIn");
+            var jcx_out = document.getElementById("jcx_checkOut");
+            var jcx_today = new Date();
+            jcx_in.value = jcx_dateStr(new Date(jcx_today.getTime() + 86400000));
+            jcx_out.value = jcx_dateStr(new Date(jcx_today.getTime() + 3 * 86400000));
+
+            /**
+             * 根据日期计算总价
+             */
+            function jcx_refreshAmount() {
+                var jcx_d1 = new Date(jcx_in.value);
+                var jcx_d2 = new Date(jcx_out.value);
+                var jcx_nights = Math.round((jcx_d2 - jcx_d1) / 86400000);
+                document.getElementById("jcx_amount").value = jcx_nights > 0
+                    ? jcx_money(jcx_nights * h.price) + "（" + jcx_nights + " 晚）" : "日期有误";
+            }
+            jcx_in.addEventListener("change", jcx_refreshAmount);
+            jcx_out.addEventListener("change", jcx_refreshAmount);
+            jcx_refreshAmount();
+
+            document.getElementById("jcx_thumbs").addEventListener("click", function (jcx_e) {
+                if (jcx_e.target.tagName === "IMG") {
+                    document.getElementById("jcx_cover").src = jcx_e.target.getAttribute("data-src");
+                    document.querySelectorAll("#jcx_thumbs img").forEach(function (jcx_img) {
+                        jcx_img.classList.remove("jcx_active");
+                    });
+                    jcx_e.target.classList.add("jcx_active");
+                }
+            });
+            document.getElementById("jcx_back").addEventListener("click", function () {
+                if (history.length > 1) {
+                    history.back();
+                } else {
+                    location.href = "./list.html";
+                }
+            });
+            document.getElementById("jcx_favBtn").addEventListener("click", jcx_toggleFav);
+            document.getElementById("jcx_bookBtn").addEventListener("click", function () {
+                if (!jcx_requireLogin("登录后才能预订酒店")) {
+                    return;
+                }
+                jcx_api("./api/bookings", {
+                    method: "POST",
+                    body: {
+                        hotelId: h.id,
+                        checkIn: jcx_in.value,
+                        checkOut: jcx_out.value,
+                        guests: document.getElementById("jcx_guests").value
+                    }
+                }).then(function (jcx_data) {
+                    jcx_toast("预订成功，共 " + jcx_data.nights + " 晚");
+                    setTimeout(function () { location.href = "./trips.html"; }, 900);
+                }).catch(function (jcx_err) {
+                    jcx_toast(jcx_err.message);
+                });
+            });
+            document.title = h.name + " · 万豪旅享家";
+        }
+
+        /**
+         * 收藏 / 取消收藏当前酒店
+         */
+        function jcx_toggleFav() {
+            if (!jcx_requireLogin("登录后才能收藏酒店")) {
+                return;
+            }
+            jcx_api("./api/favorites/toggle", { method: "POST", body: { hotelId: jcx_hotelId } })
+                .then(function (jcx_data) {
+                    jcx_favorited = jcx_data.favorited;
+                    var jcx_btn = document.getElementById("jcx_favBtn");
+                    jcx_btn.textContent = jcx_favorited ? "♥" : "♡";
+                    jcx_btn.classList.toggle("jcx_on", jcx_favorited);
+                    jcx_toast(jcx_favorited ? "已加入收藏" : "已取消收藏");
+                }).catch(function (jcx_err) {
+                    jcx_toast(jcx_err.message);
+                });
+        }
+
+        jcx_api("./api/hotel?id=" + jcx_hotelId).then(function (jcx_data) {
+            jcx_renderDetail(jcx_data);
+            if (jcx_getToken()) {
+                jcx_api("./api/favorites").then(function (jcx_rows) {
+                    jcx_favorited = jcx_rows.some(function (jcx_row) {
+                        return String(jcx_row.id) === String(jcx_hotelId);
+                    });
+                    var jcx_btn = document.getElementById("jcx_favBtn");
+                    jcx_btn.textContent = jcx_favorited ? "♥" : "♡";
+                    jcx_btn.classList.toggle("jcx_on", jcx_favorited);
+                }).catch(function () {});
+            }
+        }).catch(function (jcx_err) {
+            document.getElementById("jcx_detail").innerHTML =
+                '<p class="jcx_empty_list">' + jcx_escape(jcx_err.message) + '</p>';
+        });
+    </script>
+</body>
+</html>

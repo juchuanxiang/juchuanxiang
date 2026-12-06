@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<!--
+作者: 鞠传祥    学号: 24002120603
+创建时间: 2026-12-03 21:40
+使用模型: DeepSeek-V4.1-Flash
+功能: 酒店列表页，支持关键词搜索、分类筛选、价格/评分排序与分页，数据来自 MySQL 接口。
+-->
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>酒店列表 · 万豪旅享家</title>
+    <link rel="stylesheet" href="./css/juchuanxiang.css">
+</head>
+<body>
+    <a id="jcx_homeLink" class="jcx_home_link" href="../the-best-ever/index.html">← 返回首页</a>
+
+    <div class="jcx_app jcx_light">
+        <div class="jcx_page_head">
+            <h1>酒店预订</h1>
+            <a href="./profile.html">我的收藏</a>
+        </div>
+
+        <div class="jcx_search_input">
+            <input type="search" id="jcx_kw" placeholder="搜索城市、酒店名或标签" aria-label="搜索酒店">
+            <button type="button" id="jcx_searchBtn">搜索</button>
+        </div>
+
+        <div class="jcx_chip_row" id="jcx_chips">
+            <button type="button" class="jcx_chip jcx_active" data-cat="">全部</button>
+        </div>
+
+        <div class="jcx_search_input" style="background:#fff;border:none;padding-left:16px;padding-right:16px;">
+            <select id="jcx_sort" style="border:none;background:none;font-size:12px;color:#6f6f6f;outline:none;">
+                <option value="">默认排序</option>
+                <option value="price_asc">价格从低到高</option>
+                <option value="price_desc">价格从高到低</option>
+                <option value="score">评分优先</option>
+            </select>
+            <span style="font-size:11px;color:#9a938a;" id="jcx_total"></span>
+        </div>
+
+        <div class="jcx_list" id="jcx_list">
+            <p class="jcx_empty_list">正在加载酒店…</p>
+        </div>
+
+        <div class="jcx_pager">
+            <button type="button" id="jcx_prev">上一页</button>
+            <span id="jcx_pageInfo">1 / 1</span>
+            <button type="button" id="jcx_next">下一页</button>
+        </div>
+
+        <nav class="jcx_tabbar" aria-label="底部导航">
+            <a href="./list.html" class="jcx_active">
+                <svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg>
+                预订
+            </a>
+            <a href="./explore.html">
+                <svg viewBox="0 0 24 24"><path d="M4 8h16l-1 12H5L4 8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>
+                灵感
+            </a>
+            <a href="./trips.html">
+                <svg viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5h6v2"/></svg>
+                行程
+            </a>
+            <a href="./account.html">
+                <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.6"/><path d="M4.5 20c1.2-3.6 4-5.4 7.5-5.4S18.3 16.4 19.5 20"/></svg>
+                会员
+            </a>
+        </nav>
+    </div>
+
+    <footer class="jcx_footer">
+        <p>© 2026 万豪旅享家 · 高级网页设计I 三级项目</p>
+        <p>课程学习复刻作品，非商业用途</p>
+    </footer>
+
+    <script src="./js/jcx_common.js"></script>
+    <script>
+        var jcx_listState = { page: 1, size: 6, kw: "", category: "", sort: "", pages: 1 };
+
+        /**
+         * 渲染酒店卡片列表
+         * @param {Array} rows - 酒店数据
+         */
+        function jcx_renderList(rows) {
+            var jcx_box = document.getElementById("jcx_list");
+            if (!rows.length) {
+                jcx_box.innerHTML = '<p class="jcx_empty_list">没有找到符合条件的酒店，换个关键词试试。</p>';
+                return;
+            }
+            jcx_box.innerHTML = rows.map(function (jcx_item) {
+                var jcx_tags = (jcx_item.tags || "").split(",").filter(Boolean).slice(0, 3)
+                    .map(function (jcx_t) { return "<i>" + jcx_escape(jcx_t) + "</i>"; }).join("");
+                return '<a class="jcx_hotel_card" href="./detail.html?id=' + jcx_item.id + '">' +
+                    '<img src="./' + jcx_escape(jcx_item.cover) + '" alt="' + jcx_escape(jcx_item.name) + '">' +
+                    '<div class="jcx_hotel_info">' +
+                    '<h3>' + jcx_escape(jcx_item.name) + '</h3>' +
+                    '<span class="jcx_hotel_meta">' + jcx_escape(jcx_item.city) + ' · ' + jcx_escape(jcx_item.category_name || "") + '</span>' +
+                    '<div class="jcx_hotel_tags">' + jcx_tags + '</div>' +
+                    '<div class="jcx_hotel_price">' + jcx_money(jcx_item.price) + '<span>起 / 晚 · ' + jcx_item.score + ' 分</span></div>' +
+                    '</div></a>';
+            }).join("");
+        }
+
+        /**
+         * 按当前条件请求列表数据
+         */
+        function jcx_loadList() {
+            var jcx_box = document.getElementById("jcx_list");
+            jcx_box.innerHTML = '<p class="jcx_empty_list">正在加载酒店…</p>';
+            var jcx_url = "./api/hotels?page=" + jcx_listState.page + "&size=" + jcx_listState.size +
+                "&kw=" + encodeURIComponent(jcx_listState.kw) +
+                "&category=" + jcx_listState.category + "&sort=" + jcx_listState.sort;
+            jcx_api(jcx_url).then(function (jcx_data) {
+                jcx_listState.pages = jcx_data.pages || 1;
+                jcx_renderList(jcx_data.list);
+                document.getElementById("jcx_total").textContent = "共 " + jcx_data.total + " 家酒店";
+                document.getElementById("jcx_pageInfo").textContent =
+                    jcx_data.page + " / " + jcx_listState.pages;
+                document.getElementById("jcx_prev").disabled = jcx_data.page <= 1;
+                document.getElementById("jcx_next").disabled = jcx_data.page >= jcx_listState.pages;
+            }).catch(function (jcx_err) {
+                jcx_box.innerHTML = '<p class="jcx_empty_list">加载失败：' + jcx_escape(jcx_err.message) + '</p>';
+            });
+        }
+
+        /**
+         * 加载分类筛选按钮
+         */
+        function jcx_loadCategories() {
+            jcx_api("./api/categories").then(function (jcx_rows) {
+                var jcx_chips = document.getElementById("jcx_chips");
+                jcx_chips.innerHTML = '<button type="button" class="jcx_chip jcx_active" data-cat="">全部</button>' +
+                    jcx_rows.map(function (jcx_c) {
+                        return '<button type="button" class="jcx_chip" data-cat="' + jcx_c.id + '">' +
+                            jcx_escape(jcx_c.name) + '</button>';
+                    }).join("");
+                jcx_chips.querySelectorAll(".jcx_chip").forEach(function (jcx_btn) {
+                    jcx_btn.addEventListener("click", function () {
+                        jcx_chips.querySelectorAll(".jcx_chip").forEach(function (jcx_b) {
+                            jcx_b.classList.remove("jcx_active");
+                        });
+                        jcx_btn.classList.add("jcx_active");
+                        jcx_listState.category = jcx_btn.getAttribute("data-cat");
+                        jcx_listState.page = 1;
+                        jcx_loadList();
+                    });
+                });
+            });
+        }
+
+        document.getElementById("jcx_searchBtn").addEventListener("click", function () {
+            jcx_listState.kw = document.getElementById("jcx_kw").value.trim();
+            jcx_listState.page = 1;
+            jcx_loadList();
+        });
+        document.getElementById("jcx_kw").addEventListener("keydown", function (jcx_e) {
+            if (jcx_e.key === "Enter") {
+                document.getElementById("jcx_searchBtn").click();
+            }
+        });
+        document.getElementById("jcx_sort").addEventListener("change", function (jcx_e) {
+            jcx_listState.sort = jcx_e.target.value;
+            jcx_listState.page = 1;
+            jcx_loadList();
+        });
+        document.getElementById("jcx_prev").addEventListener("click", function () {
+            if (jcx_listState.page > 1) {
+                jcx_listState.page -= 1;
+                jcx_loadList();
+            }
+        });
+        document.getElementById("jcx_next").addEventListener("click", function () {
+            if (jcx_listState.page < jcx_listState.pages) {
+                jcx_listState.page += 1;
+                jcx_loadList();
+            }
+        });
+
+        var jcx_kwParam = new URLSearchParams(location.search).get("kw");
+        if (jcx_kwParam) {
+            jcx_listState.kw = jcx_kwParam;
+            document.getElementById("jcx_kw").value = jcx_kwParam;
+        }
+        jcx_loadCategories();
+        jcx_loadList();
+    </script>
+</body>
+</html>

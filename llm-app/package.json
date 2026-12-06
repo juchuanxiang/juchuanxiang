@@ -1,0 +1,17 @@
+{
+  "name": "jcx-llm-app",
+  "version": "1.0.0",
+  "private": true,
+  "description": "LLM 应用设计：酒店评论结构化分析（Harness Engineering）",
+  "main": "backend/server.js",
+  "scripts": {
+    "start": "node backend/server.js",
+    "dev": "node backend/server.js"
+  },
+  "dependencies": {
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.5",
+    "express": "^4.21.2",
+    "mysql2": "^3.11.5"
+  }
+}

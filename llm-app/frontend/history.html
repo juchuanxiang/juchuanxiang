@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<!--
+作者: 鞠传祥    学号: 24002120603
+创建时间: 2026-12-03 22:00
+使用模型: DeepSeek-V4.1-Flash
+功能: 历史会话页，展示会话列表、消息记录与分析结果，支持新建、重命名与删除会话。
+-->
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>历史会话 · 评论洞察</title>
+    <link rel="stylesheet" href="./css/jcx_llm.css">
+</head>
+<body>
+    <a id="jcx_homeLink" class="jcx_home_link" href="../the-best-ever/index.html">← 返回首页</a>
+
+    <div class="jcx_shell">
+        <nav class="jcx_nav">
+            <div class="jcx_brand">
+                <span class="jcx_brand_mark">JCX</span>
+                <div>
+                    <strong>评论洞察</strong>
+                    <span>History</span>
+                </div>
+            </div>
+            <div class="jcx_nav_links">
+                <a href="./analyze.html">在线分析</a>
+                <a href="./history.html" class="jcx_active">历史会话</a>
+                <a href="../三级项目/index.html">三级项目</a>
+            </div>
+        </nav>
+
+        <div class="jcx_history">
+            <section class="jcx_panel">
+                <div class="jcx_panel_head">
+                    <h2>会话列表</h2>
+                    <button type="button" class="jcx_btn jcx_btn--ghost" style="padding:7px 12px;font-size:11px;" id="jcx_newSession">＋ 新建</button>
+                </div>
+                <div id="jcx_sessionList">
+                    <p class="jcx_result_empty">正在加载…</p>
+                </div>
+            </section>
+
+            <section class="jcx_panel">
+                <div class="jcx_panel_head">
+                    <h2 id="jcx_detailTitle">会话详情</h2>
+                    <a class="jcx_label" style="margin:0;text-decoration:none;color:#b9501f;" id="jcx_continue" href="./analyze.html">在此会话继续 →</a>
+                </div>
+
+                <div id="jcx_messages">
+                    <p class="jcx_result_empty">选择左侧会话，查看消息记录与分析结果。</p>
+                </div>
+
+                <div class="jcx_block" id="jcx_analysisBlock" hidden>
+                    <h3>分析记录</h3>
+                    <div style="overflow-x:auto;">
+                        <table class="jcx_table">
+                            <thead>
+                                <tr><th>酒店</th><th>情感</th><th>置信度</th><th>摘要</th><th>时间</th></tr>
+                            </thead>
+                            <tbody id="jcx_analysisBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <footer class="jcx_footer">鞠传祥 · 24002120603 · LLM 应用设计</footer>
+    </div>
+
+    <script src="./js/jcx_common.js"></script>
+    <script>
+        var jcxCurrentSession = 0;
+
+        /**
+         * 加载会话列表
+         */
+        function jcx_loadSessions() {
+            jcx_api("./api/sessions").then(function (rows) {
+                var box = document.getElementById("jcx_sessionList");
+                if (!rows.length) {
+                    box.innerHTML = '<p class="jcx_result_empty">还没有会话，去分析页试一条评论吧。</p>';
+                    return;
+                }
+                box.innerHTML = rows.map(function (s) {
+                    return '<article class="jcx_session' + (Number(s.id) === jcxCurrentSession ? " jcx_active" : "") +
+                        '" data-id="' + s.id + '">' +
+                        "<h3>" + jcx_escape(s.title) + "</h3>" +
+                        "<p>" + s.message_count + " 条消息 · " + s.analysis_count + " 条分析 · " +
+                        jcx_escape(String(s.updated_at).slice(0, 16)) + "</p>" +
+                        '<div class="jcx_session_actions">' +
+                        '<button type="button" data-open="' + s.id + '">查看</button>' +
+                        '<button type="button" data-rename="' + s.id + '">重命名</button>' +
+                        '<button type="button" data-del="' + s.id + '">删除</button>' +
+                        "</div></article>";
+                }).join("");
+
+                box.querySelectorAll("[data-open]").forEach(function (btn) {
+                    btn.addEventListener("click", function (e) {
+                        e.stopPropagation();
+                        jcx_openSession(Number(btn.getAttribute("data-open")));
+                    });
+                });
+                box.querySelectorAll("[data-rename]").forEach(function (btn) {
+                    btn.addEventListener("click", function (e) {
+                        e.stopPropagation();
+                        var title = prompt("输入新的会话名称", "");
+                        if (!title) {
+                            return;
+                        }
+                        jcx_api("./api/sessions/" + btn.getAttribute("data-rename"), {
+                            method: "PUT",
+                            body: { title: title }
+                        }).then(function () {
+                            jcx_toast("已重命名");
+                            jcx_loadSessions();
+                        }).catch(function (err) { jcx_toast(err.message); });
+                    });
+                });
+                box.querySelectorAll("[data-del]").forEach(function (btn) {
+                    btn.addEventListener("click", function (e) {
+                        e.stopPropagation();
+                        if (!confirm("删除会话会同时删除消息与分析记录，确定吗？")) {
+                            return;
+                        }
+                        jcx_api("./api/sessions/" + btn.getAttribute("data-del"), { method: "DELETE" })
+                            .then(function () {
+                                jcx_toast("已删除");
+                                if (Number(btn.getAttribute("data-del")) === jcxCurrentSession) {
+                                    jcxCurrentSession = 0;
+                                    document.getElementById("jcx_messages").innerHTML =
+                                        '<p class="jcx_result_empty">会话已删除，请选择其他会话。</p>';
+                                }
+                                jcx_loadSessions();
+                            }).catch(function (err) { jcx_toast(err.message); });
+                    });
+                });
+            }).catch(function (err) {
+                document.getElementById("jcx_sessionList").innerHTML =
+                    '<p class="jcx_result_empty">加载失败：' + jcx_escape(err.message) + "</p>";
+            });
+        }
+
+        /**
+         * 打开会话详情：消息 + 分析记录
+         * @param {number} id - 会话 id
+         */
+        function jcx_openSession(id) {
+            jcxCurrentSession = id;
+            document.getElementById("jcx_detailTitle").textContent = "会话 #" + id;
+            document.getElementById("jcx_continue").href = "./analyze.html?sessionId=" + id;
+            jcx_loadSessions();
+
+            jcx_api("./api/sessions/" + id + "/messages").then(function (rows) {
+                var box = document.getElementById("jcx_messages");
+                box.innerHTML = rows.length ? rows.map(function (m) {
+                    return '<div class="jcx_msg jcx_msg--' + m.role + '">' +
+                        jcx_escape(m.content) + "</div>";
+                }).join("") : '<p class="jcx_result_empty">该会话还没有消息。</p>';
+            }).catch(function (err) {
+                jcx_toast(err.message);
+            });
+
+            jcx_api("./api/analyses?sessionId=" + id).then(function (rows) {
+                var block = document.getElementById("jcx_analysisBlock");
+                block.hidden = false;
+                document.getElementById("jcx_analysisBody").innerHTML = rows.length ? rows.map(function (a) {
+                    var s = jcx_sentiment(a.sentiment);
+                    return "<tr><td>" + jcx_escape(a.hotel_name) + "</td>" +
+                        '<td><span class="jcx_badge ' + (s.cls === "" ? "" : "jcx_badge--" +
+                        (a.sentiment === "negative" ? "negative" : "neutral")) + '">' + s.text + "</span></td>" +
+                        "<td>" + Number(a.confidence).toFixed(2) + "</td>" +
+                        "<td>" + jcx_escape(a.summary) + "</td>" +
+                        "<td>" + jcx_escape(String(a.created_at).slice(5, 16)) + "</td></tr>";
+                }).join("") : '<tr><td colspan="5">暂无分析记录</td></tr>';
+            }).catch(function () {});
+        }
+
+        document.getElementById("jcx_newSession").addEventListener("click", function () {
+            var title = prompt("新会话名称", "评论分析 · " + new Date().toLocaleDateString("zh-CN"));
+            if (!title) {
+                return;
+            }
+            jcx_api("./api/sessions", { method: "POST", body: { title: title } }).then(function (data) {
+                jcx_toast("已创建");
+                jcx_openSession(data.id);
+            }).catch(function (err) { jcx_toast(err.message); });
+        });
+
+        var jcxParam = new URLSearchParams(location.search).get("sessionId");
+        jcx_loadSessions();
+        if (jcxParam) {
+            jcx_openSession(Number(jcxParam));
+        }
+    </script>
+</body>
+</html>

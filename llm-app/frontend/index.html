@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<!--
+作者: 鞠传祥    学号: 24002120603
+创建时间: 2026-12-03 21:40
+使用模型: DeepSeek-V4.1-Flash
+功能: LLM 应用首页，介绍酒店评论结构化分析（Harness Engineering）并展示实时统计。
+-->
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>评论洞察 · LLM 应用设计</title>
+    <link rel="stylesheet" href="./css/jcx_llm.css">
+</head>
+<body>
+    <a id="jcx_homeLink" class="jcx_home_link" href="../the-best-ever/index.html">← 返回首页</a>
+
+    <div class="jcx_shell">
+        <nav class="jcx_nav">
+            <div class="jcx_brand">
+                <span class="jcx_brand_mark">JCX</span>
+                <div>
+                    <strong>评论洞察</strong>
+                    <span>LLM Harness Engineering</span>
+                </div>
+            </div>
+            <div class="jcx_nav_links">
+                <a href="./analyze.html">在线分析</a>
+                <a href="./history.html">历史会话</a>
+                <a href="../三级项目/index.html">三级项目</a>
+            </div>
+        </nav>
+
+        <header class="jcx_hero">
+            <div>
+                <h1>把一条酒店评论，<br>变成<em>可计算的结构化数据</em>。</h1>
+                <p>基于大语言模型 API 的评论结构化分析应用：后端 Express 中间层保管密钥并转发请求，
+                   通过系统提示词、少样本示例与 JSON 校验，把自然语言稳定转换为情感、维度、实体与摘要。</p>
+                <div class="jcx_hero_actions">
+                    <a class="jcx_btn jcx_btn--primary" href="./analyze.html">开始分析 →</a>
+                    <a class="jcx_btn jcx_btn--ghost" href="./history.html">查看历史会话</a>
+                </div>
+            </div>
+            <div class="jcx_hero_card">
+                <h3>OUTPUT SCHEMA</h3>
+                <pre>{
+  <i>"sentiment"</i>: "positive",
+  <i>"confidence"</i>: 0.88,
+  <i>"aspects"</i>: ["卫生", "景观", "早餐"],
+  <i>"entities"</i>: [
+    { "name": "湖畔云居·西湖店", "type": "hotel" }
+  ],
+  <i>"summary"</i>: "卫生与服务出色，停车位难找。",
+  <i>"need_review"</i>: false
+}</pre>
+            </div>
+        </header>
+
+        <section class="jcx_features">
+            <article class="jcx_feature">
+                <span>01 / STRUCTURE</span>
+                <h3>严格 JSON 输出</h3>
+                <p>先定义数据结构，再用 system prompt 与少样本示例约束模型，前端按字段渲染为看板。</p>
+            </article>
+            <article class="jcx_feature">
+                <span>02 / PROMPT</span>
+                <h3>提示词对比</h3>
+                <p>可在「标准（含少样本）」与「精简」两种提示词间切换，对比输出的稳定性与字段完整度。</p>
+            </article>
+            <article class="jcx_feature">
+                <span>03 / GUARD</span>
+                <h3>校验、重试与兜底</h3>
+                <p>后端解析 JSON 并校验字段类型，失败自动重试一次，仍失败则返回兜底结果并标记人工复核。</p>
+            </article>
+        </section>
+
+        <section class="jcx_stats" id="jcx_stats">
+            <div class="jcx_stat"><b>—</b><span>累计分析</span></div>
+            <div class="jcx_stat"><b>—</b><span>正向占比</span></div>
+            <div class="jcx_stat"><b>—</b><span>平均置信度</span></div>
+            <div class="jcx_stat"><b>—</b><span>累计 Token</span></div>
+        </section>
+
+        <footer class="jcx_footer">
+            鞠传祥 · 24002120603 · 高级网页设计 I · LLM 应用设计
+        </footer>
+    </div>
+
+    <script src="./js/jcx_common.js"></script>
+    <script>
+        jcx_api("./api/stats").then(function (jcxData) {
+            var jcxTotal = jcxData.total || 0;
+            var jcxPositive = (jcxData.distribution || []).find(function (d) {
+                return d.sentiment === "positive";
+            });
+            var jcxBox = document.getElementById("jcx_stats");
+            jcxBox.innerHTML =
+                '<div class="jcx_stat"><b>' + jcxTotal + '</b><span>累计分析</span></div>' +
+                '<div class="jcx_stat"><b>' + (jcxTotal ? Math.round((jcxPositive ? jcxPositive.value : 0) / jcxTotal * 100) : 0) +
+                '%</b><span>正向占比</span></div>' +
+                '<div class="jcx_stat"><b>0.8+</b><span>模型置信区间</span></div>' +
+                '<div class="jcx_stat"><b>' + ((jcxData.promptTokens || 0) + (jcxData.completionTokens || 0)) +
+                '</b><span>累计 Token</span></div>';
+        }).catch(function () {});
+    </script>
+</body>
+</html>

@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<!--
+作者: 鞠传祥    学号: 24002120603
+创建时间: 2026-12-03 21:52
+使用模型: DeepSeek-V4.1-Flash
+功能: 评论结构化分析页，调用 /api/ai/analyze 输出情感/维度/实体/摘要，并展示收发数据。
+-->
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>在线分析 · 评论洞察</title>
+    <link rel="stylesheet" href="./css/jcx_llm.css">
+</head>
+<body>
+    <a id="jcx_homeLink" class="jcx_home_link" href="../the-best-ever/index.html">← 返回首页</a>
+
+    <div class="jcx_shell">
+        <nav class="jcx_nav">
+            <div class="jcx_brand">
+                <span class="jcx_brand_mark">JCX</span>
+                <div>
+                    <strong>评论洞察</strong>
+                    <span>Analyze</span>
+                </div>
+            </div>
+            <div class="jcx_nav_links">
+                <a href="./analyze.html" class="jcx_active">在线分析</a>
+                <a href="./history.html">历史会话</a>
+                <a href="../三级项目/index.html">三级项目</a>
+            </div>
+        </nav>
+
+        <div class="jcx_workspace">
+            <section class="jcx_panel">
+                <div class="jcx_panel_head">
+                    <h2>输入评论</h2>
+                    <span class="jcx_label" style="margin:0;">提示词工程 + JSON 校验</span>
+                </div>
+
+                <div class="jcx_row">
+                    <div class="jcx_field">
+                        <label class="jcx_label" for="jcx_sessionSelect">会话</label>
+                        <select id="jcx_sessionSelect">
+                            <option value="0">＋ 自动新建会话</option>
+                        </select>
+                    </div>
+                    <div class="jcx_field">
+                        <label class="jcx_label" for="jcx_hotel">酒店</label>
+                        <select id="jcx_hotel"></select>
+                    </div>
+                </div>
+
+                <div class="jcx_field">
+                    <label class="jcx_label" for="jcx_review">评论内容</label>
+                    <textarea id="jcx_review" placeholder="粘贴一条真实的酒店评论，例如：房间很干净，湖景漂亮，就是停车位有点难找。"></textarea>
+                </div>
+
+                <div class="jcx_samples" id="jcx_samples"></div>
+
+                <div class="jcx_field">
+                    <label class="jcx_label">提示词版本</label>
+                    <div class="jcx_variants">
+                        <label class="jcx_variant">
+                            <input type="radio" name="jcx_variant" value="standard" checked>
+                            <span>标准 · 含少样本</span>
+                        </label>
+                        <label class="jcx_variant">
+                            <input type="radio" name="jcx_variant" value="concise">
+                            <span>精简 · 仅结构</span>
+                        </label>
+                    </div>
+                </div>
+
+                <button type="button" class="jcx_submit" id="jcx_submit">开始分析</button>
+                <p class="jcx_hint">分析结果会写入 MySQL，可在「历史会话」中回看；浏览器控制台会打印发送与接收的数据。</p>
+            </section>
+
+            <section class="jcx_panel" id="jcx_resultPanel">
+                <div class="jcx_panel_head">
+                    <h2>结构化结果</h2>
+                    <span class="jcx_label" style="margin:0;" id="jcx_resultState">等待分析</span>
+                </div>
+                <div id="jcx_result">
+                    <div class="jcx_result_empty">
+                        输入一条酒店评论并点击「开始分析」，<br>这里会展示情感极性、置信度、评论维度、实体与摘要。
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <section class="jcx_console">
+            <div class="jcx_console_head">
+                <strong>控制台 · 大模型收发数据</strong>
+                <span>与浏览器 console 同步输出</span>
+            </div>
+            <div class="jcx_console_body">
+                <div class="jcx_console_col">
+                    <h4>↑ 发送给大模型的数据</h4>
+                    <pre id="jcx_reqLog">暂无数据</pre>
+                </div>
+                <div class="jcx_console_col">
+                    <h4>↓ 接收自大模型的数据</h4>
+                    <pre id="jcx_respLog">暂无数据</pre>
+                </div>
+            </div>
+        </section>
+
+        <footer class="jcx_footer">鞠传祥 · 24002120603 · LLM 应用设计</footer>
+    </div>
+
+    <script src="./js/jcx_common.js"></script>
+    <script>
+        var JCX_HOTELS = ["湖畔云居·西湖店", "城市之光·外滩店", "都会雅居·天河店", "珠澳海景·横琴店",
+            "山语温泉·莫干山", "悦享亲子·迪士尼店", "云端行政·福田店", "古城庭院·平江路",
+            "海岸度假·亚龙湾", "林间小筑·青城山", "艺境设计·798店", "海滨假日·鼓浪屿"];
+
+        var JCX_SAMPLES = [
+            { label: "湖景好评", hotel: "湖畔云居·西湖店", text: "房间很干净，湖景漂亮，早餐的片儿川很地道，就是周末停车位有点难找。" },
+            { label: "隔音差评", hotel: "城市之光·外滩店", text: "隔音太差了，凌晨还能听到走廊拖行李的声音，前台处理也很慢，不会再住。" },
+            { label: "中性评价", hotel: "都会雅居·天河店", text: "位置确实方便，地铁站出来走五分钟，房间中规中矩，价格偏高一点。" },
+            { label: "亲子体验", hotel: "悦享亲子·迪士尼店", text: "亲子房孩子很喜欢，但泳池人太多，早餐补充也不及时。" }
+        ];
+
+        /**
+         * 初始化酒店下拉框
+         */
+        function jcx_initHotels() {
+            document.getElementById("jcx_hotel").innerHTML = JCX_HOTELS.map(function (h) {
+                return '<option value="' + jcx_escape(h) + '">' + jcx_escape(h) + "</option>";
+            }).join("");
+        }
+
+        /**
+         * 初始化示例评论按钮
+         */
+        function jcx_initSamples() {
+            document.getElementById("jcx_samples").innerHTML = JCX_SAMPLES.map(function (s, i) {
+                return '<button type="button" class="jcx_sample" data-i="' + i + '">' + jcx_escape(s.label) + "</button>";
+            }).join("");
+            document.querySelectorAll("#jcx_samples .jcx_sample").forEach(function (btn) {
+                btn.addEventListener("click", function () {
+                    var s = JCX_SAMPLES[Number(btn.getAttribute("data-i"))];
+                    document.getElementById("jcx_hotel").value = s.hotel;
+                    document.getElementById("jcx_review").value = s.text;
+                });
+            });
+        }
+
+        /**
+         * 加载会话下拉框
+         */
+        function jcx_loadSessions() {
+            jcx_api("./api/sessions").then(function (rows) {
+                var sel = document.getElementById("jcx_sessionSelect");
+                sel.innerHTML = '<option value="0">＋ 自动新建会话</option>' + rows.map(function (s) {
+                    return '<option value="' + s.id + '">' + jcx_escape(s.title) +
+                        "（" + s.analysis_count + " 条）</option>";
+                }).join("");
+                var param = new URLSearchParams(location.search).get("sessionId");
+                if (param) {
+                    sel.value = param;
+                }
+            }).catch(function () {});
+        }
+
+        /**
+         * 渲染分析结果
+         * @param {object} data - 接口返回数据
+         */
+        function jcx_renderResult(data) {
+            var s = jcx_sentiment(data.analysis.sentiment);
+            var confidence = Math.round(Number(data.analysis.confidence) * 100);
+            var aspects = (data.analysis.aspects || []).map(function (a) {
+                return "<span>" + jcx_escape(a) + "</span>";
+            }).join("");
+            var entities = (data.analysis.entities || []).map(function (e) {
+                return '<div class="jcx_entity"><span>' + jcx_escape(e.name) +
+                    "</span><em>" + jcx_escape(e.type) + "</em></div>";
+            }).join("");
+            var usage = data.usage || {};
+
+            document.getElementById("jcx_result").innerHTML =
+                '<div class="jcx_sentiment ' + s.cls + '"><b>' + s.text + "</b><span>" +
+                jcx_escape(data.hotelName) + "</span></div>" +
+                '<div class="jcx_confidence"><i id="jcx_confBar"></i></div>' +
+                '<div class="jcx_meta"><span>置信度 ' + confidence + "%</span><span>" +
+                (data.analysis.need_review ? '<span class="jcx_review_flag">建议人工复核</span>' : "无需复核") +
+                "</span></div>" +
+                '<div class="jcx_block"><h3>一句话摘要</h3><p>' + jcx_escape(data.analysis.summary || "—") + "</p></div>" +
+                '<div class="jcx_block"><h3>评论维度</h3><div class="jcx_chips">' +
+                (aspects || "<span>无</span>") + "</div></div>" +
+                '<div class="jcx_block"><h3>识别实体</h3>' + (entities || "—") + "</div>" +
+                '<div class="jcx_block"><h3>模型原始输出</h3><pre class="jcx_json">' +
+                jcx_escape(data.raw || "") + "</pre></div>" +
+                '<div class="jcx_block"><h3>校验与用量</h3><p class="jcx_validation">' +
+                "校验：" + (data.validation.passed ? "<b>通过</b>" : "<b>未通过（已兜底）</b>") +
+                "　重试：" + data.validation.retries + " 次<br>" +
+                "Token：输入 " + (usage.prompt_tokens || 0) + " / 输出 " + (usage.completion_tokens || 0) +
+                "　提示词：" + (data.request.variant === "concise" ? "精简" : "标准") +
+                "<br>会话 #" + data.sessionId + " 已保存，<a href='./history.html?sessionId=" + data.sessionId +
+                "'>查看历史 →</a></p></div>";
+
+            document.getElementById("jcx_resultState").textContent = "分析完成";
+            setTimeout(function () {
+                document.getElementById("jcx_confBar").style.width = confidence + "%";
+            }, 60);
+            jcx_trace(data.request, {
+                analysis: data.analysis,
+                raw: data.raw,
+                validation: data.validation,
+                usage: data.usage
+            });
+        }
+
+        document.getElementById("jcx_submit").addEventListener("click", function () {
+            var review = document.getElementById("jcx_review").value.trim();
+            if (review.length < 4) {
+                jcx_toast("请输入至少 4 个字的评论");
+                return;
+            }
+            var btn = document.getElementById("jcx_submit");
+            btn.disabled = true;
+            btn.textContent = "模型分析中…";
+            document.getElementById("jcx_resultState").textContent = "请求中";
+
+            jcx_api("./api/ai/analyze", {
+                method: "POST",
+                body: {
+                    sessionId: Number(document.getElementById("jcx_sessionSelect").value) || 0,
+                    hotelName: document.getElementById("jcx_hotel").value,
+                    review: review,
+                    variant: document.querySelector('input[name="jcx_variant"]:checked').value
+                }
+            }).then(function (data) {
+                jcx_renderResult(data);
+                jcx_toast("分析完成");
+                jcx_loadSessions();
+            }).catch(function (err) {
+                document.getElementById("jcx_resultState").textContent = "失败";
+                document.getElementById("jcx_result").innerHTML =
+                    '<div class="jcx_result_empty">分析失败：' + jcx_escape(err.message) + "</div>";
+                jcx_toast(err.message);
+            }).then(function () {
+                btn.disabled = false;
+                btn.textContent = "开始分析";
+            });
+        });
+
+        jcx_initHotels();
+        jcx_initSamples();
+        jcx_loadSessions();
+    </script>
+</body>
+</html>

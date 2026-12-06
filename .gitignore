@@ -5,3 +5,12 @@ knowledge-base/data/
 knowledge-base/uploads/
 knowledge-base/__pycache__/
 knowledge-base/.env
+三级项目/backend/.env
+llm-app/backend/.env
+llm-app/node_modules/
+.trae/
+_guide.txt
+_extract_guide.py
+24002120603-鞠传祥.zip
+三级项目/24002120603-鞠传祥.zip
+__pycache__/

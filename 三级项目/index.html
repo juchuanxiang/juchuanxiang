@@ -13,7 +13,6 @@
     <link rel="stylesheet" href="./css/juchuanxiang.css">
 </head>
 <body>
-    <a id="jcx_homeLink" class="jcx_home_link" href="../the-best-ever/index.html">← 返回首页</a>
 
     <div class="jcx_app">
         <header class="jcx_hero">
@@ -23,9 +22,15 @@
                     <span class="jcx_logo_cn">万豪旅享家</span>
                 </div>
                 <div class="jcx_top_actions">
-                    <a class="jcx_dots_btn" href="./list.html" aria-label="全部酒店">
-                        <span></span><span></span><span></span>
-                    </a>
+                    <div class="jcx_more_wrap">
+                        <button class="jcx_dots_btn" type="button" id="jcx_moreBtn" aria-label="更多" aria-haspopup="true" aria-expanded="false">
+                            <span></span><span></span><span></span>
+                        </button>
+                        <div class="jcx_more_menu" id="jcx_moreMenu" hidden>
+                            <a href="./list.html">全部酒店</a>
+                            <a href="./admin.html">后台管理</a>
+                        </div>
+                    </div>
                     <a class="jcx_round_btn" href="./profile.html" aria-label="个人中心">◎</a>
                 </div>
             </div>

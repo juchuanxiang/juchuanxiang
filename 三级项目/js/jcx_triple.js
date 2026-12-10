@@ -35,6 +35,39 @@ function jcx_initTabs() {
 }
 
 /**
+ * 绑定首页右上角“更多”菜单，提供全部酒店与后台管理入口
+ */
+function jcx_initMoreMenu() {
+    var jcx_btn = document.getElementById("jcx_moreBtn");
+    var jcx_menu = document.getElementById("jcx_moreMenu");
+    if (!jcx_btn || !jcx_menu) {
+        return;
+    }
+    jcx_btn.addEventListener("click", function (jcx_event) {
+        jcx_event.stopPropagation();
+        var jcx_open = jcx_menu.hasAttribute("hidden");
+        if (jcx_open) {
+            jcx_menu.removeAttribute("hidden");
+        } else {
+            jcx_menu.setAttribute("hidden", "");
+        }
+        jcx_btn.setAttribute("aria-expanded", jcx_open ? "true" : "false");
+    });
+    document.addEventListener("click", function (jcx_event) {
+        if (!jcx_menu.contains(jcx_event.target) && !jcx_btn.contains(jcx_event.target)) {
+            jcx_menu.setAttribute("hidden", "");
+            jcx_btn.setAttribute("aria-expanded", "false");
+        }
+    });
+    document.addEventListener("keydown", function (jcx_event) {
+        if (jcx_event.key === "Escape") {
+            jcx_menu.setAttribute("hidden", "");
+            jcx_btn.setAttribute("aria-expanded", "false");
+        }
+    });
+}
+
+/**
  * 绑定探索页加入会员浮层的关闭按钮
  */
 function jcx_initSheet() {
@@ -49,5 +82,6 @@ function jcx_initSheet() {
 
 document.addEventListener("DOMContentLoaded", function () {
     jcx_initTabs();
+    jcx_initMoreMenu();
     jcx_initSheet();
 });

@@ -13,7 +13,6 @@
     <link rel="stylesheet" href="./css/juchuanxiang.css">
 </head>
 <body data-jcx-ai="off">
-    <a id="jcx_homeLink" class="jcx_home_link" href="../the-best-ever/index.html">← 返回首页</a>
 
     <div class="jcx_admin">
         <div id="jcx_adminLogin">
@@ -132,7 +131,23 @@
             <div class="jcx_field"><label>分类</label><select id="jcx_fCategory"></select></div>
             <div class="jcx_field"><label>每晚价格</label><input type="number" id="jcx_fPrice" min="1" required></div>
             <div class="jcx_field"><label>评分</label><input type="number" id="jcx_fScore" step="0.1" min="1" max="5" value="4.8"></div>
-            <div class="jcx_field"><label>封面图</label><select id="jcx_fCover"></select></div>
+            <div class="jcx_field">
+                <label>封面图</label>
+                <input type="text" id="jcx_fCover" list="jcx_coverList" placeholder="images/hotel-1.jpg 或上传后自动填入">
+                <datalist id="jcx_coverList">
+                    <option value="images/hotel-1.jpg"></option>
+                    <option value="images/hotel-2.jpg"></option>
+                    <option value="images/hotel-3.jpg"></option>
+                    <option value="images/hotel-4.jpg"></option>
+                    <option value="images/hotel-5.jpg"></option>
+                    <option value="images/hotel-6.jpg"></option>
+                    <option value="images/hotel-7.jpg"></option>
+                    <option value="images/hotel-8.jpg"></option>
+                    <option value="images/hotel-9.jpg"></option>
+                </datalist>
+                <input type="file" id="jcx_fCoverFile" accept="image/png,image/jpeg,image/webp,image/gif">
+                <div class="jcx_cover_preview"><img id="jcx_fCoverPreview" alt="封面预览" hidden></div>
+            </div>
             <div class="jcx_field"><label>标签（逗号分隔）</label><input type="text" id="jcx_fTags" placeholder="湖景,下午茶"></div>
             <div class="jcx_field"><label>一句话简介</label><input type="text" id="jcx_fSummary"></div>
             <div class="jcx_field"><label>详细介绍</label><textarea id="jcx_fDetail" rows="3"></textarea></div>
@@ -412,6 +427,44 @@
         }
 
         /**
+         * 设置封面预览
+         * @param {string} src - 封面相对路径
+         */
+        function jcx_setCoverPreview(src) {
+            var jcx_img = document.getElementById("jcx_fCoverPreview");
+            if (src) {
+                jcx_img.src = "./" + String(src).replace(/^\.\//, "");
+                jcx_img.hidden = false;
+            } else {
+                jcx_img.removeAttribute("src");
+                jcx_img.hidden = true;
+            }
+        }
+
+        /**
+         * 上传酒店封面图片
+         * @param {File} file - 图片文件
+         * @returns {Promise<string>} 上传后的相对路径
+         */
+        function jcx_uploadHotelImage(file) {
+            return new Promise(function (jcx_resolve, jcx_reject) {
+                var jcx_reader = new FileReader();
+                jcx_reader.onload = function () {
+                    jcx_api("./api/admin/upload/hotel", {
+                        method: "POST",
+                        body: { dataUrl: jcx_reader.result }
+                    }).then(function (jcx_data) {
+                        jcx_resolve(jcx_data.url);
+                    }).catch(jcx_reject);
+                };
+                jcx_reader.onerror = function () {
+                    jcx_reject(new Error("读取图片失败"));
+                };
+                jcx_reader.readAsDataURL(file);
+            });
+        }
+
+        /**
          * 打开酒店新增/编辑弹窗
          * @param {string} id - 酒店 id，空则新增
          */
@@ -420,32 +473,31 @@
             jcx_modal.classList.add("jcx_open");
             document.getElementById("jcx_fId").value = id || "";
             document.getElementById("jcx_modalTitle").textContent = id ? "编辑酒店" : "新增酒店";
+            document.getElementById("jcx_fCoverFile").value = "";
 
             jcx_api("./api/categories").then(function (jcx_rows) {
                 document.getElementById("jcx_fCategory").innerHTML = jcx_rows.map(function (jcx_c) {
                     return '<option value="' + jcx_c.id + '">' + jcx_escape(jcx_c.name) + '</option>';
                 }).join("");
-            });
-            var jcx_covers = [1, 2, 3, 4, 5, 6, 7, 8, 9].map(function (jcx_i) {
-                return '<option value="images/hotel-' + jcx_i + '.jpg">images/hotel-' + jcx_i + '.jpg</option>';
-            }).join("");
-            document.getElementById("jcx_fCover").innerHTML = jcx_covers;
-
-            if (!id) {
-                document.getElementById("jcx_hotelForm").reset();
-                return;
-            }
-            jcx_api("./api/hotel?id=" + id).then(function (jcx_h) {
-                document.getElementById("jcx_fName").value = jcx_h.name;
-                document.getElementById("jcx_fCity").value = jcx_h.city;
-                document.getElementById("jcx_fCategory").value = jcx_h.category_id;
-                document.getElementById("jcx_fPrice").value = jcx_h.price;
-                document.getElementById("jcx_fScore").value = jcx_h.score;
-                document.getElementById("jcx_fCover").value = jcx_h.cover;
-                document.getElementById("jcx_fTags").value = jcx_h.tags || "";
-                document.getElementById("jcx_fSummary").value = jcx_h.summary || "";
-                document.getElementById("jcx_fDetail").value = jcx_h.detail || "";
-                document.getElementById("jcx_fFacilities").value = (jcx_h.facilities || []).join(",");
+                if (!id) {
+                    document.getElementById("jcx_hotelForm").reset();
+                    document.getElementById("jcx_fCover").value = "images/hotel-1.jpg";
+                    jcx_setCoverPreview("images/hotel-1.jpg");
+                    return;
+                }
+                jcx_api("./api/hotel?id=" + id).then(function (jcx_h) {
+                    document.getElementById("jcx_fName").value = jcx_h.name;
+                    document.getElementById("jcx_fCity").value = jcx_h.city;
+                    document.getElementById("jcx_fCategory").value = jcx_h.category_id;
+                    document.getElementById("jcx_fPrice").value = jcx_h.price;
+                    document.getElementById("jcx_fScore").value = jcx_h.score;
+                    document.getElementById("jcx_fCover").value = jcx_h.cover;
+                    jcx_setCoverPreview(jcx_h.cover);
+                    document.getElementById("jcx_fTags").value = jcx_h.tags || "";
+                    document.getElementById("jcx_fSummary").value = jcx_h.summary || "";
+                    document.getElementById("jcx_fDetail").value = jcx_h.detail || "";
+                    document.getElementById("jcx_fFacilities").value = (jcx_h.facilities || []).join(",");
+                });
             });
         }
 
@@ -463,30 +515,62 @@
                 jcx_loadHotels();
             }
         });
+        document.getElementById("jcx_fCoverFile").addEventListener("change", function (jcx_e) {
+            var jcx_file = jcx_e.target.files[0];
+            if (!jcx_file) {
+                return;
+            }
+            if (jcx_file.size > 5 * 1024 * 1024) {
+                jcx_toast("图片不能超过 5MB");
+                this.value = "";
+                return;
+            }
+            var jcx_reader = new FileReader();
+            jcx_reader.onload = function () {
+                var jcx_img = document.getElementById("jcx_fCoverPreview");
+                jcx_img.src = jcx_reader.result;
+                jcx_img.hidden = false;
+            };
+            jcx_reader.readAsDataURL(jcx_file);
+        });
+
         document.getElementById("jcx_hotelForm").addEventListener("submit", function (jcx_e) {
             jcx_e.preventDefault();
             var jcx_id = document.getElementById("jcx_fId").value;
-            var jcx_body = {
-                id: jcx_id,
-                name: document.getElementById("jcx_fName").value.trim(),
-                city: document.getElementById("jcx_fCity").value.trim(),
-                categoryId: Number(document.getElementById("jcx_fCategory").value),
-                price: Number(document.getElementById("jcx_fPrice").value),
-                score: Number(document.getElementById("jcx_fScore").value),
-                cover: document.getElementById("jcx_fCover").value,
-                tags: document.getElementById("jcx_fTags").value.trim(),
-                summary: document.getElementById("jcx_fSummary").value.trim(),
-                detail: document.getElementById("jcx_fDetail").value.trim(),
-                facilities: document.getElementById("jcx_fFacilities").value.trim(),
-                status: 1
+            var jcx_file = document.getElementById("jcx_fCoverFile").files[0];
+            var jcx_coverInput = document.getElementById("jcx_fCover");
+            var jcx_save = function (jcx_cover) {
+                jcx_coverInput.value = jcx_cover;
+                var jcx_body = {
+                    id: jcx_id,
+                    name: document.getElementById("jcx_fName").value.trim(),
+                    city: document.getElementById("jcx_fCity").value.trim(),
+                    categoryId: Number(document.getElementById("jcx_fCategory").value),
+                    price: Number(document.getElementById("jcx_fPrice").value),
+                    score: Number(document.getElementById("jcx_fScore").value),
+                    cover: jcx_cover,
+                    tags: document.getElementById("jcx_fTags").value.trim(),
+                    summary: document.getElementById("jcx_fSummary").value.trim(),
+                    detail: document.getElementById("jcx_fDetail").value.trim(),
+                    facilities: document.getElementById("jcx_fFacilities").value.trim(),
+                    status: 1
+                };
+                jcx_api("./api/admin/hotels", { method: jcx_id ? "PUT" : "POST", body: jcx_body })
+                    .then(function () {
+                        document.getElementById("jcx_hotelModal").classList.remove("jcx_open");
+                        document.getElementById("jcx_fCoverFile").value = "";
+                        jcx_toast("保存成功");
+                        jcx_loadHotels();
+                        jcx_loadStats();
+                    }).catch(function (jcx_err) { jcx_toast(jcx_err.message); });
             };
-            jcx_api("./api/admin/hotels", { method: jcx_id ? "PUT" : "POST", body: jcx_body })
-                .then(function () {
-                    document.getElementById("jcx_hotelModal").classList.remove("jcx_open");
-                    jcx_toast("保存成功");
-                    jcx_loadHotels();
-                    jcx_loadStats();
-                }).catch(function (jcx_err) { jcx_toast(jcx_err.message); });
+            if (jcx_file) {
+                jcx_uploadHotelImage(jcx_file).then(jcx_save).catch(function (jcx_err) {
+                    jcx_toast(jcx_err.message);
+                });
+            } else {
+                jcx_save(jcx_coverInput.value.trim() || "images/hotel-1.jpg");
+            }
         });
 
         /**

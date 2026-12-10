@@ -9,7 +9,7 @@
 - 端与路径：移动端 + 路径 A（真实后端 + 真实 MySQL 数据库）
 - 前台页面：9 页（首页、列表、详情、登录、注册、个人中心、行程、账户、灵感）
 - 后台页面：1 页（仪表盘 + 酒店/用户/预订三实体管理）
-- 扩展功能：LLM 智能客服、Canvas 动态图表、SVG 图形验证码、PBKDF2 密码加密
+- 扩展功能：LLM 智能客服、Canvas 动态图表、SVG 图形验证码、PBKDF2 密码加密、后台酒店图片上传
 
 ## 二、技术架构
 
@@ -71,6 +71,7 @@ python backend/server.py
 ├── js/jcx_common.js                  # 接口封装、登录态、提示、AI 客服
 ├── js/jcx_triple.js                  # 标签切换与浮层
 ├── images/                           # 本地图片素材
+├── uploads/hotels/                   # 后台上传的酒店图片（运行时生成）
 ├── backend/server.py                 # Python HTTP 服务 + REST 接口
 ├── backend/.env                      # 本地数据库与模型配置（不提交）
 ├── db/jcx_schema.sql                 # 建库建表 + 测试数据

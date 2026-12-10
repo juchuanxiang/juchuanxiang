@@ -24,6 +24,8 @@ import pymysql
 
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 BACKEND_DIR = os.path.dirname(os.path.abspath(__file__))
+UPLOAD_DIR = os.path.join(BASE_DIR, "uploads", "hotels")
+os.makedirs(UPLOAD_DIR, exist_ok=True)
 
 
 def jcx_load_env():
@@ -672,10 +674,35 @@ class JcxHandler(SimpleHTTPRequestHandler):
                 return
         self.jcx_send(jcx_fail("接口不存在", 404))
 
+    def jcx_upload_hotel(self, data):
+        """保存后台选择的酒店图片，返回可直接访问的相对路径。"""
+        raw = data.get("dataUrl") or ""
+        match = re.match(r"^data:image/(png|jpeg|jpg|webp|gif);base64,(.+)$", raw, re.S)
+        if not match:
+            self.jcx_send(jcx_fail("请选择 JPG、PNG、WEBP 或 GIF 图片"))
+            return
+        ext = "jpg" if match.group(1) in ("jpeg", "jpg") else match.group(1)
+        try:
+            raw_bytes = base64.b64decode(match.group(2), validate=True)
+        except Exception:
+            self.jcx_send(jcx_fail("图片数据格式不正确"))
+            return
+        if len(raw_bytes) > 5 * 1024 * 1024:
+            self.jcx_send(jcx_fail("图片不能超过 5MB"))
+            return
+        filename = "hotel_{}_{}.{}".format(
+            datetime.now().strftime("%Y%m%d%H%M%S"), secrets.token_hex(4), ext)
+        with open(os.path.join(UPLOAD_DIR, filename), "wb") as f:
+            f.write(raw_bytes)
+        self.jcx_send(jcx_ok({"url": "uploads/hotels/" + filename}, "上传成功"))
+
     def jcx_admin_post(self, path, data):
         """后台新增。"""
         if not self.jcx_admin():
             self.jcx_send(jcx_fail("需要管理员权限", 403))
+            return
+        if path == "/api/admin/upload/hotel":
+            self.jcx_upload_hotel(data)
             return
         if path == "/api/admin/hotels":
             with jcx_db() as conn:
@@ -776,13 +803,23 @@ class JcxHandler(SimpleHTTPRequestHandler):
             with jcx_db() as conn:
                 cur = conn.cursor()
                 if path == "/api/admin/hotels":
+                    cover = data.get("cover") or "images/hotel-1.jpg"
+                    cur.execute("SELECT gallery FROM jcx_hotels WHERE id=%s", (data.get("id"),))
+                    old = cur.fetchone()
+                    gallery = []
+                    if old and old.get("gallery"):
+                        try:
+                            gallery = json.loads(old["gallery"]) if isinstance(old["gallery"], str) else old["gallery"]
+                        except Exception:
+                            gallery = []
+                    gallery = [cover] + [g for g in gallery if g and g != cover]
                     cur.execute(
                         "UPDATE jcx_hotels SET category_id=%s, name=%s, city=%s, address=%s, price=%s, "
-                        "score=%s, cover=%s, tags=%s, summary=%s, detail=%s, facilities=%s, status=%s "
+                        "score=%s, cover=%s, gallery=%s, tags=%s, summary=%s, detail=%s, facilities=%s, status=%s "
                         "WHERE id=%s",
                         (data.get("categoryId") or 1, data.get("name"), data.get("city"),
                          data.get("address") or "", data.get("price") or 0, data.get("score") or 4.5,
-                         data.get("cover") or "images/hotel-1.jpg", data.get("tags") or "",
+                         cover, json.dumps(gallery, ensure_ascii=False), data.get("tags") or "",
                          data.get("summary") or "", data.get("detail") or "",
                          data.get("facilities") or "", int(data.get("status", 1)), data.get("id")))
                     self.jcx_send(jcx_ok(None, "已保存"))
